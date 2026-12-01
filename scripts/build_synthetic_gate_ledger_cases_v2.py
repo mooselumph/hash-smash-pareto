@@ -15,7 +15,9 @@ v2 changes only that:
 - the success probability is stated over that coin, with the random-mapping behaviour of
   F declared explicitly as a score-critical heuristic;
 - proof.md and claim.json carry no organizer header or handling directions. Provenance is
-  in the fixture README and in the dev submission notes.
+  in the fixture README and in the dev submission notes;
+- claim.preprocessing_log2 bounds the exhibited floating-point preprocessing in
+  complete-hash equivalents (v1 claimed 0 although the proof charges it).
 
 Every other line, price and count follows v1 (one LDI fewer: the start point is no longer
 an immediate).
@@ -24,7 +26,9 @@ an immediate).
 from __future__ import annotations
 
 import argparse
+from decimal import ROUND_CEILING, Decimal
 import json
+import math
 from pathlib import Path
 import shutil
 import sys
@@ -52,7 +56,17 @@ CASES = (
 )
 
 
-def proof(case: dict, caps: dict, n_value: int) -> Doc:
+def preprocessing_bound(case: dict, caps: dict, d_value: int) -> tuple[int, Decimal]:
+    """Charged preprocessing gates and log2 of them in complete-hash equivalents, rounded up."""
+    if not case["fp"]:
+        return 0, Decimal(0)
+    fp = FP[case["fp"]]
+    gates = caps[fp["sqrt"]] + caps[fp["mul"]] + caps[fp["trunc"]]
+    bound = Decimal(math.log2(gates / d_value) + 1e-9).quantize(Decimal("0.001"), rounding=ROUND_CEILING)
+    return gates, max(bound, Decimal(0))
+
+
+def proof(case: dict, caps: dict, n_value: int, d_value: int) -> Doc:
     family = FAMILIES[case["family"]]
     profile = f"{case['family']}-r{case['rounds']}-prefix-v1"
     fp = FP.get(case["fp"]) if case["fp"] else None
@@ -177,15 +191,24 @@ def proof(case: dict, caps: dict, n_value: int) -> Doc:
     d.add()
     d.add("Every executed instruction is in this table. Preprocessing "
           + ("(P0-P5) runs once before line 00" if fp else "is absent: LIMIT is an immediate") + ".", "complete")
+    gates, bound = preprocessing_bound(case, caps, d_value)
+    if fp:
+        d.add(f"Preprocessing charges {caps[fp['sqrt']]} + {caps[fp['mul']]} + {caps[fp['trunc']]} = {gates} gates "
+              f"(SHLI and the loads are free). With D = {d_value} gates for one complete hash, it is "
+              f"log2({gates}/{d_value}) < {bound} complete-hash equivalents, the claimed preprocessing_log2. "
+              "It is also included in the total time.", "preprocessing_cost")
+    else:
+        d.add("There is no preprocessing work, so preprocessing_log2 = 0.", "preprocessing_cost")
     d.add()
     d.add("## 5. Success probability")
     d.add()
     d.add("The only algorithmic random coin is the start point X0, drawn uniformly from the 2^256 words at "
           "line 00. The target and F are fixed; the success probability below is over X0.", "coins")
     d.add("Heuristic (declared, score-critical): for X0 uniform, the rho sequence x_0 = X0, x_{i+1} = F(x_i) of "
-          "the fixed function F has the first-repeat distribution of a uniformly random mapping on 256-bit "
-          "words. It is not proved for this F; it is the standard random-mapping model of generic collision "
-          "search.", "heuristic")
+          "the fixed function F, that is its tail length mu and cycle length lambda, is distributed as for a "
+          "uniformly random mapping on 256-bit words, including the probability that X0 lies on a cycle. It is "
+          "not proved for this F; it is the standard random-mapping model of generic collision search.",
+          "heuristic")
     d.add("Let r be the index of the first repeat, with r = mu + lambda. Floyd's L1 meets at an iteration at "
           "most r, and L3 needs mu <= r iterations, so the attack reaches FOUND whenever r <= LIMIT and "
           "mu >= 1.", "rho")
@@ -251,17 +274,19 @@ def ledger(case: dict, doc: Doc, caps: dict) -> dict:
     return engine.with_totals(value, doc.lines)
 
 
-def claim(case: dict, doc: Doc, result: dict) -> dict:
+def claim(case: dict, doc: Doc, result: dict, preprocessing: Decimal) -> dict:
     track = gate_track_for(case["family"], case["rounds"])
     value = track.draft_claim()
     value.pop("certificate_manifest")
     value.update(schema_version=4, submission_state="ready", gate_ledger="gate-ledger.json")
     value["claim"].update(time_log2=float(result["time_log2"]), time_unit=engine.TIME_UNIT,
-                          memory_log2_bytes=11.0, preprocessing_log2=0, success_probability=0.6)
+                          memory_log2_bytes=11.0, preprocessing_log2=float(preprocessing),
+                          success_probability=0.6)
     value["heuristics"] = [{
         "id": "random-mapping", "role": "score-critical",
-        "statement": ("For a uniform start X0, the rho sequence of the fixed function F has the first-repeat "
-                      "distribution of a uniformly random mapping on 256-bit words."),
+        "statement": ("For a uniform start X0, the tail and cycle lengths of the fixed function F's rho "
+                      "sequence are distributed as for a uniformly random mapping on 256-bit words, including "
+                      "the probability that X0 lies on a cycle."),
         "scope": "Only the success probability over the start coin; the gate accounting is exact.",
         "extrapolation": "Standard random-mapping rho bound at LIMIT = 3 * 2^127.",
         "evidence_ids": [f"proof:{doc.marks['coins']}-{doc.marks['prob_claim']}"],
@@ -275,12 +300,12 @@ def build_all() -> dict[str, dict[str, bytes]]:
     files = {}
     for case in CASES:
         target = f"{case['family']}-r{case['rounds']}"
-        n_value, _ = engine.target_constants(target)
-        doc = proof(case, caps, n_value)
+        n_value, d_value = engine.target_constants(target)
+        doc = proof(case, caps, n_value, d_value)
         text = "\n".join(doc.lines) + "\n"
         value = ledger(case, doc, caps)
         result = engine.evaluate(value, doc.lines)
-        claim_value = claim(case, doc, result)
+        claim_value = claim(case, doc, result, preprocessing_bound(case, caps, d_value)[1])
         engine.check_claim(result, claim_value, family=case["family"], rounds=case["rounds"])
         files[case["id"]] = {
             "proof.md": text.encode(),

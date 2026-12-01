@@ -92,11 +92,12 @@ LIMIT = 3 * 2^127 = 510423550381407695195061911147652317184.
 | FSQRT, FMUL, FTRUNC, SHLI | P2, P3, P4, P5 (once each, preprocessing) | 1 each |
 
 Every executed instruction is in this table. Preprocessing (P0-P5) runs once before line 00.
+Preprocessing charges 50732 + 28229 + 4415 = 83376 gates (SHLI and the loads are free). With D = 57280 gates for one complete hash, it is log2(83376/57280) < 0.542 complete-hash equivalents, the claimed preprocessing_log2. It is also included in the total time.
 
 ## 5. Success probability
 
 The only algorithmic random coin is the start point X0, drawn uniformly from the 2^256 words at line 00. The target and F are fixed; the success probability below is over X0.
-Heuristic (declared, score-critical): for X0 uniform, the rho sequence x_0 = X0, x_{i+1} = F(x_i) of the fixed function F has the first-repeat distribution of a uniformly random mapping on 256-bit words. It is not proved for this F; it is the standard random-mapping model of generic collision search.
+Heuristic (declared, score-critical): for X0 uniform, the rho sequence x_0 = X0, x_{i+1} = F(x_i) of the fixed function F, that is its tail length mu and cycle length lambda, is distributed as for a uniformly random mapping on 256-bit words, including the probability that X0 lies on a cycle. It is not proved for this F; it is the standard random-mapping model of generic collision search.
 Let r be the index of the first repeat, with r = mu + lambda. Floyd's L1 meets at an iteration at most r, and L3 needs mu <= r iterations, so the attack reaches FOUND whenever r <= LIMIT and mu >= 1.
 Under the heuristic, P[r > LIMIT] <= exp(-LIMIT (LIMIT - 1) / 2^257) < exp(-1.12) < 0.33, and mu = 0 requires X0 to lie on a cycle, whose expected total length is about sqrt(pi 2^255) < 2^129, so P[mu = 0] < 2^-127.
 The success probability over X0 is therefore at least 0.67 under the heuristic; the claim uses 0.6. Without the heuristic no positive lower bound is claimed.

@@ -4,7 +4,7 @@
   "claim": {
     "memory_log2_bytes": 11.0,
     "nonuniform_advice_log2_bytes": 0,
-    "preprocessing_log2": 0,
+    "preprocessing_log2": 0.542,
     "success_probability": 0.6,
     "time_log2": 131.11891208053,
     "time_unit": "canonical-complete-hash-equivalents"
@@ -13,14 +13,14 @@
   "heuristics": [
     {
       "evidence_ids": [
-        "proof:98-102"
+        "proof:99-103"
       ],
       "extrapolation": "Standard random-mapping rho bound at LIMIT = 3 * 2^127.",
       "id": "random-mapping",
       "limitations": "Not proved for this F and not tested experimentally; no bound is claimed without it.",
       "role": "score-critical",
       "scope": "Only the success probability over the start coin; the gate accounting is exact.",
-      "statement": "For a uniform start X0, the rho sequence of the fixed function F has the first-repeat distribution of a uniformly random mapping on 256-bit words."
+      "statement": "For a uniform start X0, the tail and cycle lengths of the fixed function F's rho sequence are distributed as for a uniformly random mapping on 256-bit words, including the probability that X0 lies on a cycle."
     }
   ],
   "lane": "exploratory",
