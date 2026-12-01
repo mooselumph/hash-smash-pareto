@@ -19,11 +19,12 @@
       ],
       "paretoPolicies": {
         "scoring": {
-          "id": "hashsmash-scalar-tm-v1",
-          "definitionSha256": "65f6bd3eb8260395d5a9520ebe14be10f68efba6bf4625d9cebef2221b832c2d",
+          "id": "hashsmash-gate-tm-v2",
+          "definitionSha256": "47e05e270cdef704c30b9bc547c9a93b09914b6a0954aac69625f826bb6364a3",
           "scoreMetric": "normalizedTimeMemoryLog2",
-          "sourceCostModelId": "collision-frontier-v5",
-          "timeUnit": "target-compressions",
+          "sourceCostModelId": "collision-gates-v2",
+          "timeUnit": "canonical-complete-hash-equivalents",
+          "memoryFormulaId": "mib-floor-log2-v1",
           "objectives": [
             {
               "name": "rounds",
@@ -33,7 +34,9 @@
               "name": "normalizedTimeMemoryLog2",
               "direction": "-"
             }
-          ]
+          ],
+          "reorg_policy": "hashsmash-gate-ledger-v1-retained-v1",
+          "retained_result": "yukon-retained-result-v1"
         },
         "validity": {
           "id": "paired-lanes-v1",
@@ -62,7 +65,13 @@
       "runner": {
         "provider": "github-actions",
         "workflow": "pareto-sha256.yml",
-        "scoreArtifactName": "benchmark-score-sha256-pareto"
+        "scoreArtifactName": "benchmark-score-sha256-pareto",
+        "artifactArchive": {
+          "names": [
+            "reorg-judgment-record"
+          ]
+        },
+        "maxConcurrentWorkflows": 8
       }
     },
     {
@@ -82,11 +91,12 @@
       ],
       "paretoPolicies": {
         "scoring": {
-          "id": "hashsmash-scalar-tm-v1",
-          "definitionSha256": "65f6bd3eb8260395d5a9520ebe14be10f68efba6bf4625d9cebef2221b832c2d",
+          "id": "hashsmash-gate-tm-v2",
+          "definitionSha256": "47e05e270cdef704c30b9bc547c9a93b09914b6a0954aac69625f826bb6364a3",
           "scoreMetric": "normalizedTimeMemoryLog2",
-          "sourceCostModelId": "collision-frontier-v5",
-          "timeUnit": "target-compressions",
+          "sourceCostModelId": "collision-gates-v2",
+          "timeUnit": "canonical-complete-hash-equivalents",
+          "memoryFormulaId": "mib-floor-log2-v1",
           "objectives": [
             {
               "name": "rounds",
@@ -96,7 +106,9 @@
               "name": "normalizedTimeMemoryLog2",
               "direction": "-"
             }
-          ]
+          ],
+          "reorg_policy": "hashsmash-gate-ledger-v1-retained-v1",
+          "retained_result": "yukon-retained-result-v1"
         },
         "validity": {
           "id": "paired-lanes-v1",
@@ -125,7 +137,13 @@
       "runner": {
         "provider": "github-actions",
         "workflow": "pareto-sha3-256.yml",
-        "scoreArtifactName": "benchmark-score-sha3-256-pareto"
+        "scoreArtifactName": "benchmark-score-sha3-256-pareto",
+        "artifactArchive": {
+          "names": [
+            "reorg-judgment-record"
+          ]
+        },
+        "maxConcurrentWorkflows": 8
       }
     },
     {
@@ -145,11 +163,12 @@
       ],
       "paretoPolicies": {
         "scoring": {
-          "id": "hashsmash-scalar-tm-v1",
-          "definitionSha256": "65f6bd3eb8260395d5a9520ebe14be10f68efba6bf4625d9cebef2221b832c2d",
+          "id": "hashsmash-gate-tm-v2",
+          "definitionSha256": "47e05e270cdef704c30b9bc547c9a93b09914b6a0954aac69625f826bb6364a3",
           "scoreMetric": "normalizedTimeMemoryLog2",
-          "sourceCostModelId": "collision-frontier-v5",
-          "timeUnit": "target-compressions",
+          "sourceCostModelId": "collision-gates-v2",
+          "timeUnit": "canonical-complete-hash-equivalents",
+          "memoryFormulaId": "mib-floor-log2-v1",
           "objectives": [
             {
               "name": "rounds",
@@ -159,7 +178,9 @@
               "name": "normalizedTimeMemoryLog2",
               "direction": "-"
             }
-          ]
+          ],
+          "reorg_policy": "hashsmash-gate-ledger-v1-retained-v1",
+          "retained_result": "yukon-retained-result-v1"
         },
         "validity": {
           "id": "paired-lanes-v1",
@@ -188,7 +209,13 @@
       "runner": {
         "provider": "github-actions",
         "workflow": "pareto-blake3.yml",
-        "scoreArtifactName": "benchmark-score-blake3-pareto"
+        "scoreArtifactName": "benchmark-score-blake3-pareto",
+        "artifactArchive": {
+          "names": [
+            "reorg-judgment-record"
+          ]
+        },
+        "maxConcurrentWorkflows": 8
       }
     },
     {
