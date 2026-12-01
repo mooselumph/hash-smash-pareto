@@ -107,7 +107,8 @@ def build(snapshot_dir: Path) -> dict[str, bytes]:
             else:
                 require(status in {"review", "accepted", "rejected"} and packet is not None
                         and packet["validity"]["valid"] is True, f"{row['id']}: unexpected state {status}")
-                # AI-valid packets need a frozen entry; the frozen-results rebind owns them.
+                # Every AI-valid published packet must already have its frozen entry.
+                require(row["id"] in frozen, f"{row['id']}: AI-valid published packet has no frozen entry")
         overlap = {entry["identity"]["submission_id"] for entry in invalid} & frozen
         require(not overlap, f"{family}: invalid submissions also frozen: {sorted(overlap)}")
         source = {"snapshot": path.name, "snapshot_sha256": sha(raw)}

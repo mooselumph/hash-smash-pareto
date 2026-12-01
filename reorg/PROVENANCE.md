@@ -77,25 +77,29 @@ floors. No provider call or participant execution produced them.
 
 | Item | SHA-256 |
 | --- | --- |
-| `pareto/frozen-results/sha256.json` (490 entries) | `ad9a69a79c4c27dc15bd22e1ae1482f66826f2fd9e35505ec197227575886608` |
-| `pareto/frozen-results/sha3-256.json` (208 entries) | `b9b6f8f18e0a5e7e864856a0c5ab54bb4803cf591b090ecda8a040b1efb30e7f` |
-| `pareto/frozen-results/blake3.json` (102 entries) | `ba7dfcc1f5ccf25a56413f93fa6f8823100689bb95b19a02c76f250dff6fd7cf` |
-| `pareto/frozen-results/offline-ledger-basis-v1.json` | `c7c287d0bb3fe94c2316a260af657ac3212d080de71333e313f7c802bee6470e` |
+| `pareto/frozen-results/sha256.json` (511 entries) | `6b5dd27265f74d6b061195150394b6c6454fdc74bb9c37679e320b7437fb4445` |
+| `pareto/frozen-results/sha3-256.json` (208 entries) | `43403beaa1c536898da5ac7247167a33f0dfc97e4c45b3814a0a4f8ad2fa2bf3` |
+| `pareto/frozen-results/blake3.json` (114 entries) | `0f08a26c8e37841db062b3dc8f28ffb3b77dcdf31a9d24b5863f4dbff4e7b733` |
+| `pareto/frozen-results/offline-ledger-basis-v1.json` | `b47cd54902fbec00940f9814af6bd31a980a60862d797f1bcdbacb517ddd82ef` |
 | `scripts/conservative_reorg_engine_v2.py` | `fc750fae13590ebc84b748dfef01ea1b04a6f1a9ed3a0837e52cda657a46414d` |
 | `scripts/conservative_reorg_engine.py` (d23bcbe8 primitives) | `f52ca9da1f29a9c5c3e973ecd5338063ba1c3d1c97d0087ae24f2c64364be7fb` |
 | `scripts/consolidate_offline_reorg.py` (recorded in the basis) | `6e8828a2cabb394ab10f8524206d62bad155f30ec185bddd8ba7f003a69223d3` |
-| consolidated `final-results-v1.json` (organizer storage) | `fab2c78fef5259d43d0e0d280d2a36eea8a92f68e877e2b7ea7cf1bceaab1818` |
-| consolidated `relabel-proof-v1.json` (organizer storage) | `05f30b41fcc31c52ca67429b3b9c6eb90a0060df90aa3f2ab85cee50fc9e7f68` |
-| release snapshot `releases.json` (organizer storage) | `f31a7064377837b8c35667ccf296994e36cee3674ca8a417872d3d46296d9140` |
+| `scripts/consolidate_post_freeze_reorg.py` (recorded in the basis and the 33 bundles) | `7c4c4ddff937557c6e009d28a56b34727f70e904d1a78d209f2bfcc568a1f17d` |
+| base `final-results-v1.json`, the 800 (organizer storage, 2026-11-29) | `fab2c78fef5259d43d0e0d280d2a36eea8a92f68e877e2b7ea7cf1bceaab1818` |
+| base `relabel-proof-v1.json`, the 800 (organizer storage, 2026-11-29) | `05f30b41fcc31c52ca67429b3b9c6eb90a0060df90aa3f2ab85cee50fc9e7f68` |
+| consolidated `final-results-v1.json`, 833 (organizer storage, 2026-12-01; bound by the basis) | `aa0d8a9b2587a6cd98d38a57ead5977630c05edc8f3d5011d044c6d7a626430f` |
+| consolidated `relabel-proof-v1.json`, 833 (organizer storage, 2026-12-01; bound by the basis) | `b65d68dbe3bc58a09380fe23fedad290f9b4fdf1fb6db9c2f0487b494110fadb` |
+| `post-freeze-supplement.json` (organizer storage, 2026-12-01; bound by the basis) | `48bf3ba30bc64eca04fa2ce06ae902349394fb5d40ab586ec6e852bb097f6c2c` |
+| release snapshot `releases.json` (organizer storage) | `ca091093fccc6799f9e99e88d2e3e21fbec3b59309c1d50d79f950bc877698fa` |
 
 The record ZIPs and per-release manifests are fetched at lookup time from the private
 `Layr-Labs/hash-smash-reorg-records` releases and are not committed:
 
 | Release | ID | Manifest SHA-256 |
 | --- | ---: | --- |
-| `reorg-records-sha256-v1` | 463680287 | `ae87682265e071912f3c9acd347376d59045d1694036000b33ca0b3360c95ea8` |
+| `reorg-records-sha256-v1` | 463680287 | `ac242bcf9796788965dbfdd1e979cf6d4930c2982470aadc1fbb7b2a660a135b` |
 | `reorg-records-sha3-256-v1` | 463680307 | `263d3748ec3ea244c609e31099676ea51f0709da7c1ecb7e903240ecc4eccf10` |
-| `reorg-records-blake3-v1` | 463680333 | `08dc4830653a2c415a00e4bc63a5d179b2d5b78b2ae3d46d2585ad8ca90d3a85` |
+| `reorg-records-blake3-v1` | 463680333 | `13e04f2080e0e25d04cc107cb1f1404022981b89e04561b43e34dce0661215c2` |
 
 ## Accounting judge qualification
 

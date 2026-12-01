@@ -35,7 +35,7 @@ that exact envelope, so a single manifest change at once:
   job, including new submissions;
 - routes descriptor-bearing reorg replays to the frozen results in
   [frozen-results/](./frozen-results/), bound to the offline-ledger basis
-  (`c7c287d0…`) and conservative engine v2 (`fc750fae…`).
+  (`b47cd549…`) and conservative engine v2 (`fc750fae…`).
 
 New submissions and the reorg therefore share one evaluator revision. The scoring
 policy change needs a Yukon reorg, which is the frozen-result reorg itself. A second

@@ -37,7 +37,7 @@
     },
     "scoring_policy": {
       "id": "hashsmash-offline-ledger-basis-v1",
-      "sha256": "c7c287d0bb3fe94c2316a260af657ac3212d080de71333e313f7c802bee6470e"
+      "sha256": "b47cd54902fbec00940f9814af6bd31a980a60862d797f1bcdbacb517ddd82ef"
     }
   },
   "live_scoring": {

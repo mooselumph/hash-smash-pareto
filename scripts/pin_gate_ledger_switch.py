@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "pareto/reorg-policies/hashsmash-gate-ledger-v1-retained-v1.json"
 V8 = ROOT / "pareto/reorg-policies/hashsmash-gate-cap-v8-retained-v1.json"
 BASIS = ("hashsmash-offline-ledger-basis-v1", "pareto/frozen-results/offline-ledger-basis-v1.json",
-         "c7c287d0bb3fe94c2316a260af657ac3212d080de71333e313f7c802bee6470e")
+         "b47cd54902fbec00940f9814af6bd31a980a60862d797f1bcdbacb517ddd82ef")
 ENGINE_V2 = ("hashsmash-conservative-reorg-engine-v2", "scripts/conservative_reorg_engine_v2.py",
              "fc750fae13590ebc84b748dfef01ea1b04a6f1a9ed3a0837e52cda657a46414d")
 

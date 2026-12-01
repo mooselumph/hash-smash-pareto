@@ -278,7 +278,7 @@ class RoutingTests(unittest.TestCase):
         frozen = switch.switch_policy()["frozen_result_scoring"]
         self.assertEqual(frozen["scoring_policy"], {
             "id": "hashsmash-offline-ledger-basis-v1",
-            "sha256": "c7c287d0bb3fe94c2316a260af657ac3212d080de71333e313f7c802bee6470e"})
+            "sha256": "b47cd54902fbec00940f9814af6bd31a980a60862d797f1bcdbacb517ddd82ef"})
         self.assertEqual(frozen["prompt"], {
             "id": "hashsmash-conservative-reorg-engine-v2",
             "sha256": "fc750fae13590ebc84b748dfef01ea1b04a6f1a9ed3a0837e52cda657a46414d"})

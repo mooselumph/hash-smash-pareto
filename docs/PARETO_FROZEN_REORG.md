@@ -8,11 +8,13 @@ request, repository release, secret change, or challenge activation.
 
 Each track has one canonical JSON file under `pareto/frozen-results/`, validated
 by `schemas/frozen-pareto-results-v1.schema.json` and
-`scripts/frozen_pareto_results.py`. The checked-in files are `frozen`: 490 SHA-256,
-208 SHA3-256 and 102 BLAKE3 entries, 800 in total. They are the lookup index that
+`scripts/frozen_pareto_results.py`. The checked-in files are `frozen`: 511 SHA-256,
+208 SHA3-256 and 114 BLAKE3 entries, 833 in total. That is the 800 frozen on
+2026-11-24 plus 33 submitted from 2026-11-24 to 2026-11-30 (see below), which is
+every AI-valid published packet at the 2026-12-01 admission pause. They are the lookup index that
 the workflow reads from the dispatched checkout. Each entry's `policy` binds
 `hashsmash-offline-ledger-basis-v1`
-([basis](../pareto/frozen-results/offline-ledger-basis-v1.json), SHA-256 `c7c287d0…`)
+([basis](../pareto/frozen-results/offline-ledger-basis-v1.json), SHA-256 `b47cd549…`)
 and `hashsmash-conservative-reorg-engine-v2`
 ([engine v2](../scripts/conservative_reorg_engine_v2.py), SHA-256 `fc750fae…`). The
 scores are engine outputs on independently verified offline ledgers or conservative
@@ -34,15 +36,38 @@ is the rebound one.
 
 ### Submissions after the freeze
 
-The inventory is fixed at the 800 submissions above. A descriptor for any other
-submission matches no entry, so the lookup fails before any records fetch and the
-replay job exits 3: the reorg stops instead of scoring it. The rebind also fails if
-a release contains an asset missing from the results or vice versa. To include a
-post-freeze submission, rebuild its evidence, compute its conservative-engine (v2)
-floor or verified ledger, add it to the consolidated results and records release,
-and rerun the rebind. That produces a new basis hash, so the switch pins and these
-results files change in a new reviewed PR before activation. Pause admission on the
-three tracks before freezing to avoid this.
+The inventory is fixed at the 833 submissions above. A descriptor for any other
+AI-valid submission matches no entry, so the lookup fails before any records fetch
+and the replay job exits 3: the reorg stops instead of scoring it. The rebind also
+fails if a release contains an asset missing from the results or vice versa.
+
+The 33 post-freeze submissions (21 SHA-256, 12 BLAKE3; none on SHA3-256) were added
+by the same method as the 800:
+
+1. Export the public inventory and keep the earlier rows unchanged.
+2. Rebuild each submission's evidence from its candidate commit. The original
+   production workflow dossiers were also fetched read-only, and each one verifies
+   against its published `dossierSha256`.
+3. Compute the pinned-engine K floor and the accepted-unit risk scan.
+4. Resolve the flags. All 8 new SHA-256 r39 entries and 820db8f6 are class U, because
+   they charge generation at the 575,000-operator halt cap, so they take corrected
+   floors.
+5. Derive and independently verify tightened ledgers.
+6. Consolidate with `scripts/consolidate_post_freeze_reorg.py`, which adds those
+   records without changing any of the 800 or their published bundles:
+
+   ```sh
+   python3 scripts/consolidate_post_freeze_reorg.py --base <final-results-20261129> \
+     --storage <offline-reorg storage> --supplement <post-freeze storage> --output <final-results-20261201>
+   ```
+
+7. Upload the new record ZIPs, replace the two changed release manifests, and rerun
+   the rebind on the new consolidated directory. Its basis binds
+   `post-freeze-supplement.json`.
+
+Every further post-freeze submission repeats these steps in a new reviewed PR: the
+basis hash changes, so the switch pins and these results files change too. Keep
+admission paused on the three tracks from the snapshot until activation.
 
 ### Invalid and failed submissions
 
@@ -258,15 +283,21 @@ Only one reorg may run for the challenge at a time.
 
 ## Minutes and concurrency estimate
 
-The frozen corpus is 800 candidate runs (490 SHA-256, 208 SHA3-256 and 102
-BLAKE3), plus three track baselines. A frozen candidate run has two sequential
-Linux jobs: classification and fetch/stage/upload. GitHub bills each job with
-minute rounding, so budget roughly 2–3 billed minutes per candidate, or about
-1,600–2,400 Linux minutes, plus a small baseline allowance. A conservative
-five-minute-per-run ceiling is about 4,000 minutes.
+The replay corpus is 1,252 candidate runs plus three track baselines:
+
+- 833 frozen lookups (511 SHA-256, 208 SHA3-256 and 114 BLAKE3);
+- 399 retained-invalid records (319, 28 and 52);
+- 20 historical failures (15, 2 and 3) on the live path, which stop at intake.
+
+A frozen or retained-invalid run has two sequential Linux jobs: classification, then
+fetch (or record build), stage and upload. A historical failure runs the five live
+jobs, but they end at intake without a provider call. GitHub bills each job with
+minute rounding, so budget roughly 2–3 billed minutes per run, about 2,500–3,800
+Linux minutes, plus a small baseline allowance. A conservative five-minute-per-run
+ceiling is about 6,300 minutes.
 
 Yukon serializes historical replay jobs in original submission order after the
 track baseline succeeds, and permits only one challenge reorg at a time. Effective
-candidate workflow concurrency is therefore one, not about 800; each workflow
+candidate workflow concurrency is therefore one, not about 1,250; each workflow
 also runs classification and lookup sequentially. Network latency and GitHub queue
 time affect wall-clock duration but not this execution-minute estimate.

@@ -34,12 +34,12 @@ from tests import manifest_forms
 
 ROOT = Path(__file__).resolve().parents[1]
 SYNTHETIC = ROOT / "tests/fixtures/synthetic-gate-ledger-v1"
-BASIS_SHA256 = "c7c287d0bb3fe94c2316a260af657ac3212d080de71333e313f7c802bee6470e"
+BASIS_SHA256 = "b47cd54902fbec00940f9814af6bd31a980a60862d797f1bcdbacb517ddd82ef"
 ENGINE_V2_SHA256 = "fc750fae13590ebc84b748dfef01ea1b04a6f1a9ed3a0837e52cda657a46414d"
 FROZEN_RESULTS_SHA256 = {
-    "sha256": "ad9a69a79c4c27dc15bd22e1ae1482f66826f2fd9e35505ec197227575886608",
-    "sha3-256": "b9b6f8f18e0a5e7e864856a0c5ab54bb4803cf591b090ecda8a040b1efb30e7f",
-    "blake3": "ba7dfcc1f5ccf25a56413f93fa6f8823100689bb95b19a02c76f250dff6fd7cf",
+    "sha256": "6b5dd27265f74d6b061195150394b6c6454fdc74bb9c37679e320b7437fb4445",
+    "sha3-256": "43403beaa1c536898da5ac7247167a33f0dfc97e4c45b3814a0a4f8ad2fa2bf3",
+    "blake3": "0f08a26c8e37841db062b3dc8f28ffb3b77dcdf31a9d24b5863f4dbff4e7b733",
 }
 TRACK_KEYS = {
     "description", "category", "direction", "mode", "objectives", "paretoPolicies",
@@ -227,12 +227,25 @@ class ActivatedManifestTests(unittest.TestCase):
                              basis["records_releases"][family]["manifest_sha256"])
             total += len(results["entries"])
         self.assertEqual(total, basis["entry_count"])
-        self.assertEqual(total, 800)
+        self.assertEqual(total, 833)
         switch.verify_pins()
+
+
+POST_FREEZE = {"sha256": 21, "blake3": 12}
 
 
 class PostFreezeSubmissionTests(unittest.TestCase):
     """A submission absent from the frozen inventory has no result and must fail closed."""
+
+    def test_post_freeze_records_are_bound_by_the_basis_supplement(self):
+        basis = load(pins.BASIS[1])
+        supplement = basis["post_freeze_supplement"]
+        self.assertEqual(supplement["submission_count"], sum(POST_FREEZE.values()))
+        self.assertEqual(supplement["consolidator"]["path"], "scripts/consolidate_post_freeze_reorg.py")
+        self.assertEqual(supplement["consolidator"]["sha256"],
+                         sha256_bytes((ROOT / supplement["consolidator"]["path"]).read_bytes()))
+        counts = {family: len(load(f"pareto/frozen-results/{family}.json")["entries"]) for family in ("sha256", "sha3-256", "blake3")}
+        self.assertEqual(counts, {"sha256": 490 + 21, "sha3-256": 208, "blake3": 102 + 12})
 
     def test_unknown_submission_fails_before_any_records_fetch(self):
         from scripts import frozen_pareto_results_v2 as lookup
