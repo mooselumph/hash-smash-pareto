@@ -106,6 +106,19 @@ Both PRs need `yukon-unsafe`.
      `hashsmash-gate-tm-v2`, never target compressions;
    - no lane re-prices the ledger, and the accounting job runs only for these jobs;
      inactive dev runs show it skipped.
+
+   **2026-12-01 dev rehearsal outcome.** Every check above passed except one: the
+   in-workflow live accounting call was **not exercised on dev**. The accounting stage
+   runs only after the validity panel admits a submission, and the panel correctly found
+   no synthetic fixture admissible under `paired-lanes-v1`. The v1 fixtures were refuted
+   (a fixed start point, so their success probability is not over algorithm coins). The
+   randomized v2 fixtures (`tests/fixtures/synthetic-gate-ledger-v2/`) are
+   `not_evaluable`, because their score-critical random-mapping heuristic has no
+   experimental support. The accounting client itself was validated by the 39-case
+   accounting dry runs: Bedrock r5 ([provenance](../reorg/PROVENANCE.md)) and direct OpenAI
+   `openai-r1`. Production verifies the live call on the first real gate-ledger submission
+   after admission resumes. The accounting job fails closed: a provider or contract
+   failure exits 3, and a rejection is an invalid result with findings.
 5. Admission on the three tracks is paused and queued or running work is drained. The
    production inventory of AI-valid published packets still equals the frozen results,
    and its AI-invalid packets equal `pareto/retained-invalid/` (rebuild it with
