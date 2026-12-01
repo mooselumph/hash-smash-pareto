@@ -155,16 +155,19 @@ What activation changes, for SHA-256, SHA3-256 and BLAKE3 only:
      Any failure is an intake rejection.
   2. judge: the paired validity review, unchanged. Score-only descriptor-less jobs skip
      it, because validity is not requested.
-  3. accounting (new workflow job): `us.openai.gpt-5.6-sol` on Bedrock, one attempt,
-     1800 s, accepts or rejects with findings. A reject is an invalid result whose reason
-     is the blocking findings; a provider or contract failure exits 3. The job receives
-     only `AWS_BEARER_TOKEN_BEDROCK`.
+  3. accounting (new workflow job): GPT-5.6 Sol through the provider selected by
+     `HASHSMASH_JUDGE_PROVIDER`, as for the paired lanes: `openai` (direct Responses API,
+     `gpt-5.6-sol`) or `bedrock` (`us.openai.gpt-5.6-sol`). Any other value fails closed.
+     It makes one attempt with an 1800 s timeout and accepts or rejects with findings. A
+     reject is an invalid result whose reason is the blocking findings; a provider or
+     contract failure exits 3. Only the selected provider's step runs, and it receives only
+     that provider's secret (`OPENAI_API_KEY` or `AWS_BEARER_TOKEN_BEDROCK`).
   4. score: the engine result on the accepted ledger, in `collision-gates-v2`
      canonical complete-hash units, projected by `hashsmash-gate-tm-v2`.
 - With the inactive manifest, every scoring path is unchanged: `hashsmash-scalar-tm-v1`
   in `collision-frontier-v5` target compressions. The workflow's classification step
   returns `retained=false` and `gate_ledger=false`, so the accounting job is skipped
-  and no job receives the Bedrock token for it.
+  and no job receives an accounting provider secret.
 - Poseidon is unaffected.
 
 Merging this inactive code still changes configuration hashes: `verifier/*.py` is

@@ -20,7 +20,7 @@ Nothing else changes: not code, the switch file, workflows, the Poseidon track,
 admission or candidate templates. The adapter selects every activated behavior from
 that exact envelope, so a single manifest change at once:
 
-- runs the workflow's accounting job, which is skipped (with no Bedrock token)
+- runs the workflow's accounting job, which is skipped (with no provider secret)
   for every other envelope;
 - selects two gate-aware texts for the unchanged paired validity review:
   [`paired-common-v2`](../judge/prompts/paired-common-v2.md), the common rules for every
@@ -89,8 +89,11 @@ Both PRs need `yukon-unsafe`.
    release snapshot reproduces the committed results and basis byte for byte with
    `deployable: true` (see [frozen reorg](../docs/PARETO_FROZEN_REORG.md)).
 3. The repository secret `HASHSMASH_RECORDS_READ_TOKEN` (read-only, records repository
-   only) and the existing `AWS_BEARER_TOKEN_BEDROCK` are provisioned. Verify by name;
-   never print values.
+   only) and the configured provider's key are provisioned. The provider is
+   `HASHSMASH_JUDGE_PROVIDER` (the same variable as the paired lanes): for `openai`,
+   `OPENAI_API_KEY` with `HASHSMASH_OPENAI_MODEL=gpt-5.6-sol`; for `bedrock`,
+   `AWS_BEARER_TOKEN_BEDROCK`. Any other provider value stops the accounting job. Verify
+   by name; never print values.
 4. The dev rehearsal in [frozen reorg](../docs/PARETO_FROZEN_REORG.md#dev-yukon-rehearsal)
    passed for one toy track per family. It must include one descriptor-less gate-ledger
    submission per family, with explicit model checks:

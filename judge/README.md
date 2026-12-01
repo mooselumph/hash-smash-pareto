@@ -148,8 +148,13 @@ remain in history.
 The inactive gate-ledger path adds one accounting stage,
 [gate_ledger_review.py](./gate_ledger_review.py) with prompt
 [`gate-ledger-verify-v3`](./prompts/gate-ledger-verify-v3.md), after the unchanged
-paired validity review. GPT-5.6 Sol on Bedrock gets one attempt, 1800 s and
-`cost-skeptic-v1`, and returns accept or reject with findings, never a ledger or score.
+paired validity review. GPT-5.6 Sol gets one attempt, 1800 s and `cost-skeptic-v1`, and
+returns accept or reject with findings, never a ledger or score. `HASHSMASH_JUDGE_PROVIDER`
+selects the provider as for the paired lanes: `openai` (direct Responses API,
+`HASHSMASH_OPENAI_MODEL=gpt-5.6-sol`, `OPENAI_API_KEY`) or `bedrock`
+(`us.openai.gpt-5.6-sol`, `AWS_BEARER_TOKEN_BEDROCK`); anything else fails closed. Both
+send the same instructions, prompt bytes, evidence and output contract, with only the model
+ID differing, and both go through the same strict validation and host cross-check.
 A deterministic host cross-check turns an accept into a reject when the reviewer's own
 extracted count exceeds a non-`lower_bound` ledger count. In the same activated path the
 paired panel uses [`paired-common-v2`](./prompts/paired-common-v2.md), and the cost lane

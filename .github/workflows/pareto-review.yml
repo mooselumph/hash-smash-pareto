@@ -200,10 +200,28 @@ jobs:
         with:
           name: hashsmash-review-${{ inputs.family }}-pareto
           path: pareto/.yukon/
-      - name: Verify gate-ledger accounting with Bedrock GPT-5.6 Sol
+      - name: Validate accounting provider
         env:
+          HASHSMASH_JUDGE_PROVIDER: ${{ vars.HASHSMASH_JUDGE_PROVIDER }}
+        run: |
+          case "$HASHSMASH_JUDGE_PROVIDER" in
+            bedrock|openai) ;;
+            *) echo "Gate-ledger accounting requires HASHSMASH_JUDGE_PROVIDER bedrock or openai" >&2; exit 2 ;;
+          esac
+      # Exactly one of the next two steps runs, and it receives only its provider's secret.
+      - name: Verify gate-ledger accounting with Bedrock GPT-5.6 Sol
+        if: ${{ vars.HASHSMASH_JUDGE_PROVIDER == 'bedrock' }}
+        env:
+          HASHSMASH_JUDGE_PROVIDER: bedrock
           AWS_BEARER_TOKEN_BEDROCK: ${{ secrets.AWS_BEARER_TOKEN_BEDROCK }}
           HASHSMASH_BEDROCK_REGION: us-east-1
+        run: python3 scripts/pareto_pipeline.py accounting --family "$HASHSMASH_SELECTED_FAMILY"
+      - name: Verify gate-ledger accounting with OpenAI GPT-5.6 Sol
+        if: ${{ vars.HASHSMASH_JUDGE_PROVIDER == 'openai' }}
+        env:
+          HASHSMASH_JUDGE_PROVIDER: openai
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          HASHSMASH_OPENAI_MODEL: ${{ vars.HASHSMASH_OPENAI_MODEL }}
         run: python3 scripts/pareto_pipeline.py accounting --family "$HASHSMASH_SELECTED_FAMILY"
       - name: Upload accounting dossier
         if: always()

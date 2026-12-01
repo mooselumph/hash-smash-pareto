@@ -8,12 +8,16 @@ engine output on an accepted ledger (scripts/gate_ledger_engine.py).
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import dataclass, fields
+import hashlib
 import json
+import os
 from pathlib import Path
 import re
 from typing import Any, Mapping
 
 from .bedrock_adapter import BEDROCK_SOL_MODELS, SOL_OUTPUT_CONTRACT, BedrockClient, BedrockConfig, _strict_json
+from .openai_adapter import OpenAIClient, OpenAIConfig
 from .output import validation_detail
 from .prompts import load_strategy_prompt
 from .provider_adapter import HttpResponse, JudgeInfraError, ReviewResult
@@ -28,6 +32,13 @@ DOSSIER_VERSION = "hashsmash-gate-ledger-verify-dossier-v2"
 STRATEGY = "cost-skeptic-v1"
 MODEL = "us.openai.gpt-5.6-sol"
 REGION = "us-east-1"
+OPENAI_MODEL = "gpt-5.6-sol"
+PROVIDER_ENV = "HASHSMASH_JUDGE_PROVIDER"
+PROVIDERS = {
+    # Same variables as the paired lanes; anything else fails closed.
+    "bedrock": {"credential": "AWS_BEARER_TOKEN_BEDROCK", "region": "HASHSMASH_BEDROCK_REGION"},
+    "openai": {"credential": "OPENAI_API_KEY", "model": "HASHSMASH_OPENAI_MODEL"},
+}
 MAX_OUTPUT_TOKENS = 32768
 TIMEOUT_SECONDS = 1800.0
 REASONING_EFFORT = "high"
@@ -109,9 +120,8 @@ def user_message(evidence: Mapping[str, Any]) -> str:
     return json.dumps(envelope, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
 
 
-def request_body(config: BedrockConfig, evidence: Mapping[str, Any]) -> bytes:
-    if config.api != "responses":
-        raise ValueError("gate-ledger verification requires the Bedrock Sol responses API")
+def _responses_body(config, evidence: Mapping[str, Any]) -> bytes:
+    """One Responses request: identical instructions, evidence and contract for every provider."""
     body: dict[str, Any] = {
         "model": config.model,
         "instructions": system_prompt(config.strategy),
@@ -122,6 +132,17 @@ def request_body(config: BedrockConfig, evidence: Mapping[str, Any]) -> bytes:
     if config.reasoning_effort is not None:
         body["reasoning"] = {"effort": config.reasoning_effort}
     return json.dumps(body, ensure_ascii=True, separators=(",", ":")).encode("utf-8")
+
+
+def request_body(config: BedrockConfig, evidence: Mapping[str, Any]) -> bytes:
+    if config.api != "responses":
+        raise ValueError("gate-ledger verification requires the Bedrock Sol responses API")
+    return _responses_body(config, evidence)
+
+
+def openai_request_body(config: OpenAIConfig, evidence: Mapping[str, Any]) -> bytes:
+    """The direct-OpenAI body: the Bedrock body with only the model ID changed."""
+    return _responses_body(config, evidence)
 
 
 def _fail(message: str):
@@ -285,13 +306,22 @@ def host_cross_check(review: Mapping[str, Any], evidence: Mapping[str, Any]) -> 
 
 def parse_sol_response(body: bytes) -> tuple[Any, dict[str, Any]]:
     """Extract exactly one JSON review from a completed Sol Responses payload."""
+    return _parse_responses(body, BEDROCK_SOL_MODELS | {"openai.gpt-5.6-sol", "gpt-5.6-sol"})
+
+
+def parse_openai_response(body: bytes, model: str) -> tuple[Any, dict[str, Any]]:
+    """The same extraction for direct OpenAI, which must return exactly the requested model."""
+    return _parse_responses(body, {model})
+
+
+def _parse_responses(body: bytes, allowed_models: set[str]) -> tuple[Any, dict[str, Any]]:
     payload = _strict_json(body.decode("utf-8"))
     if not isinstance(payload, dict) or payload.get("status") != "completed":
         raise ValueError("response did not complete")
     if payload.get("error") is not None or payload.get("incomplete_details") is not None:
         raise ValueError("response reports an error or incomplete output")
     returned_model = payload.get("model")
-    if returned_model not in BEDROCK_SOL_MODELS | {"openai.gpt-5.6-sol", "gpt-5.6-sol"}:
+    if returned_model not in allowed_models:
         raise ValueError("response model does not match Sol")
     if not isinstance(payload.get("id"), str) or not payload["id"]:
         raise ValueError("response ID is missing")
@@ -345,6 +375,76 @@ class GateLedgerBedrockClient(BedrockClient):
             },
             parsed_review=deepcopy(parsed),
         )
+
+
+@dataclass(frozen=True)
+class GateLedgerOpenAIConfig(OpenAIConfig):
+    """OpenAIConfig for this stage only: one attempt and the 1800 s read timeout."""
+    timeout_seconds: float = TIMEOUT_SECONDS
+    max_attempts: int = 1
+
+    def __post_init__(self) -> None:
+        if self.timeout_seconds != TIMEOUT_SECONDS or self.max_attempts != 1:
+            raise ValueError("gate-ledger accounting uses one attempt and an 1800 s timeout")
+        # Every other field passes the paired-lane OpenAIConfig validation unchanged.
+        OpenAIConfig(**{**{item.name: getattr(self, item.name) for item in fields(OpenAIConfig)},
+                        "timeout_seconds": 300.0})
+
+
+class GateLedgerOpenAIClient(OpenAIClient):
+    """Direct OpenAI Responses client restricted to the accounting-verification stage."""
+
+    def _request_body(self, stage: str, evidence: Mapping[str, Any]) -> bytes:
+        if stage != STAGE:
+            raise ValueError("gate-ledger client received an unexpected stage")
+        return openai_request_body(self.config, evidence)
+
+    def _parse_response(self, response: HttpResponse, stage: str, evidence=None) -> ReviewResult:
+        try:
+            parsed, meta = parse_openai_response(response.body, self.config.model)
+            review = validate_review(parsed, evidence or {})
+        except (KeyError, TypeError, ValueError, UnicodeDecodeError, RecursionError) as exc:
+            raise JudgeInfraError("OpenAI returned an invalid gate-ledger review",
+                                  diagnostics=[validation_detail(exc)]) from exc
+        return ReviewResult(
+            review=review,
+            provenance={
+                "provider": "openai", "api": "responses", "endpoint": self.config.endpoint,
+                "output_validation": "prompt-json-schema-and-local",
+                "requested_model": self.config.model, **meta,
+                "strategy": self.config.strategy, "reasoning_effort": self.config.reasoning_effort,
+                "store": False,
+                "system_prompt_sha256": hashlib.sha256(system_prompt(self.config.strategy).encode()).hexdigest(),
+            },
+            parsed_review=deepcopy(parsed),
+        )
+
+
+def pinned_openai_config(api_key: str, *, model: str = OPENAI_MODEL) -> GateLedgerOpenAIConfig:
+    """The organizer-pinned judge on direct OpenAI: GPT-5.6 Sol, one attempt, 1800 s."""
+    if model != OPENAI_MODEL:
+        raise ValueError(f"gate-ledger accounting requires HASHSMASH_OPENAI_MODEL={OPENAI_MODEL}")
+    return GateLedgerOpenAIConfig(api_key=api_key, model=model, max_tokens=MAX_OUTPUT_TOKENS,
+                                  reasoning_effort=REASONING_EFFORT, strategy=STRATEGY)
+
+
+def client_from_env(environ: Mapping[str, str] | None = None, *, transport=None):
+    """Select the accounting client exactly as the paired lanes select their provider."""
+    from .provider_adapter import UrllibTransport
+
+    environ = os.environ if environ is None else environ
+    provider = environ.get(PROVIDER_ENV, "").strip().lower()
+    if provider not in PROVIDERS:
+        raise ValueError(f"{PROVIDER_ENV} must be 'bedrock' or 'openai' for gate-ledger accounting")
+    credential = environ.get(PROVIDERS[provider]["credential"], "")
+    if not credential:
+        raise ValueError(f"{PROVIDERS[provider]['credential']} is required for gate-ledger accounting verification")
+    transport = transport or UrllibTransport(follow_redirects=False)
+    if provider == "bedrock":
+        config = pinned_config(credential, region=environ.get(PROVIDERS["bedrock"]["region"]) or REGION)
+        return GateLedgerBedrockClient(config, transport=transport)
+    config = pinned_openai_config(credential, model=environ.get(PROVIDERS["openai"]["model"], "").strip())
+    return GateLedgerOpenAIClient(config, transport=transport)
 
 
 def pinned_config(api_key: str, *, region: str = REGION) -> BedrockConfig:

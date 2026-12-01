@@ -275,7 +275,7 @@ submission's own proof, so the citations are valid only against that proof.
 ## What the accounting review checks
 
 The existing validity review is unchanged. After it passes, an accounting reviewer
-(GPT-5.6 Sol on Amazon Bedrock) checks the ledger against your proof and program text:
+(GPT-5.6 Sol, through the organizer's configured OpenAI or Amazon Bedrock provider) checks the ledger against your proof and program text:
 
 - each count re-extracted from the cited lines; a count larger than needed is
   accepted;

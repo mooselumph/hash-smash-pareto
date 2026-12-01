@@ -235,7 +235,8 @@ class LivePathTests(unittest.TestCase):
                 patch.object(pipeline, "select_track", return_value=harness.track), \
                 patch.object(pipeline.original.RunPaths, "for_track", return_value=harness.paths), \
                 patch.dict(os.environ, {"YUKON_EVALUATION": json.dumps(evaluation())}, clear=False):
-            os.environ.pop(live.TOKEN_ENV, None)
+            for name in ("HASHSMASH_JUDGE_PROVIDER", "AWS_BEARER_TOKEN_BEDROCK", "OPENAI_API_KEY"):
+                os.environ.pop(name, None)
             self.assertEqual(pipeline.run("accounting", "blake3"), 3)
         self.assertFalse((harness.paths.work / live.ACCOUNTING_FILE).exists())
 

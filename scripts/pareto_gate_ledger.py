@@ -7,7 +7,6 @@ score:      the engine output on an accepted ledger
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 import sys
 
@@ -23,8 +22,6 @@ from verifier.io import atomic_write_json, canonical_json_bytes, load_json_bytes
 
 EVALUATION_FILE = "gate-ledger-evaluation.json"
 ACCOUNTING_FILE = "gate-ledger-accounting.json"
-TOKEN_ENV = "AWS_BEARER_TOKEN_BEDROCK"
-REGION_ENV = "HASHSMASH_BEDROCK_REGION"
 
 
 def _files(candidate: Path, names) -> dict[str, bytes]:
@@ -84,11 +81,8 @@ def run_accounting(paths, *, client=None) -> dict | None:
     evidence = build_evidence(paths)
     try:
         if client is None:
-            token = os.environ.get(TOKEN_ENV)
-            if not token:
-                raise ValueError(f"{TOKEN_ENV} is required for gate-ledger accounting verification")
-            config = review.pinned_config(token, region=os.environ.get(REGION_ENV) or review.REGION)
-            client = review.GateLedgerBedrockClient(config, transport=UrllibTransport(follow_redirects=False))
+            # HASHSMASH_JUDGE_PROVIDER selects bedrock or openai, as for the paired lanes.
+            client = review.client_from_env(transport=UrllibTransport(follow_redirects=False))
         dossier = review.run_review(evidence, client)
     except (JudgeInfraError, ValueError) as error:
         print(json.dumps({"status": "judge_infra_failed", "stage": review.STAGE,

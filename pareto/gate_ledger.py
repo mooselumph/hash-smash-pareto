@@ -59,6 +59,7 @@ def pinned_files():
                                     "operation_cap_policy", "claim_schema")]
     judge = live["judge"]
     rows += [judge[name] for name in ("module", "prompt", "review_schema", "output_contract", "strategy")]
+    rows += [judge["adapters"][name] for name in sorted(judge["adapters"])]
     rows += [live["validity_rubrics"][stage] for stage in sorted(VALIDITY_RUBRICS)]
     return rows
 

@@ -56,14 +56,26 @@
       "sha256": "f52ca9da1f29a9c5c3e973ecd5338063ba1c3d1c97d0087ae24f2c64364be7fb"
     },
     "judge": {
+      "adapters": {
+        "bedrock_adapter": {
+          "path": "judge/bedrock_adapter.py",
+          "sha256": "29e1b9a7146800b4b90be51cdec0e13c4d37b121a0e75fea8e7e5355915cb3a0"
+        },
+        "openai_adapter": {
+          "path": "judge/openai_adapter.py",
+          "sha256": "e16780addce55c082148459b0bf60df9011318b020335a86609c9a93bed70a65"
+        },
+        "provider_adapter": {
+          "path": "judge/provider_adapter.py",
+          "sha256": "8f34851017e9b34d248dbd82b0410b0c21206915e43279220908c221ecda1cb1"
+        }
+      },
       "api": "responses",
-      "credential_secret": "AWS_BEARER_TOKEN_BEDROCK",
       "max_attempts": 1,
       "max_output_tokens": 32768,
-      "model": "us.openai.gpt-5.6-sol",
       "module": {
         "path": "judge/gate_ledger_review.py",
-        "sha256": "896287eb0104f66fbe48effc687c3d38e7a8955b73dfc709c19569f4d84a6ce6"
+        "sha256": "1e015763c0a2a4109fafb7675f43166897c33c4f9781b40549468025d8558156"
       },
       "output_contract": {
         "path": "judge/prompts/bedrock-sol-json-v1.md",
@@ -74,9 +86,23 @@
         "path": "judge/prompts/gate-ledger-verify-v3.md",
         "sha256": "b180302350cdc44fff641f29e664b44edf211d0fabd4f289a859e54f3ccb76ac"
       },
-      "provider": "amazon-bedrock",
+      "provider_variable": "HASHSMASH_JUDGE_PROVIDER",
+      "providers": {
+        "bedrock": {
+          "credential_secret": "AWS_BEARER_TOKEN_BEDROCK",
+          "model": "us.openai.gpt-5.6-sol",
+          "provider": "amazon-bedrock",
+          "region": "us-east-1"
+        },
+        "openai": {
+          "credential_secret": "OPENAI_API_KEY",
+          "endpoint": "https://api.openai.com/v1/responses",
+          "model": "gpt-5.6-sol",
+          "model_variable": "HASHSMASH_OPENAI_MODEL",
+          "provider": "openai"
+        }
+      },
       "reasoning_effort": "high",
-      "region": "us-east-1",
       "review_schema": {
         "id": "review-gate-ledger-verify-v2",
         "path": "schemas/review-gate-ledger-verify-v2.schema.json",

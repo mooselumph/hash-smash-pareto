@@ -75,7 +75,7 @@ Inactive successor: [gate-ledger scoring](./GATE_LEDGER.md). After
 [activation](./ACTIVATION.md), SHA-256, SHA3-256 and BLAKE3 move to
 `hashsmash-gate-tm-v2` in [`collision-gates-v2`](./GATE_ACCOUNTING.md) units.
 Submitters supply an exact gate ledger, a deterministic engine computes the time,
-and a GPT-5.6 Sol accounting review on Bedrock accepts it or rejects it with
+and a GPT-5.6 Sol accounting review (direct OpenAI or Bedrock) accepts it or rejects it with
 findings. Historical submissions are re-scored once, from organizer-frozen offline
 results ([frozen reorg](../docs/PARETO_FROZEN_REORG.md)). One manifest change
 activates both.
