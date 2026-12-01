@@ -295,11 +295,11 @@ class WorkflowGatingTests(unittest.TestCase):
         return dict(line.split("=", 1) for line in output.read_text().splitlines())
 
     def test_accounting_job_runs_only_for_the_activated_envelope(self):
-        self.assertEqual(self.classify(evaluation(active=False)), {"retained": "false", "gate_ledger": "false"})
-        self.assertEqual(self.classify(evaluation()), {"retained": "false", "gate_ledger": "true"})
+        self.assertEqual(self.classify(evaluation(active=False)), {"retained": "false", "retained_invalid": "false", "gate_ledger": "false"})
+        self.assertEqual(self.classify(evaluation()), {"retained": "false", "retained_invalid": "false", "gate_ledger": "true"})
         base = {"policies": __import__("pareto.scoring", fromlist=["x"]).evaluation_policies("poseidon"),
                 "fields": {"scores": True, "validity": True}}
-        self.assertEqual(self.classify(base, "poseidon"), {"retained": "false", "gate_ledger": "false"})
+        self.assertEqual(self.classify(base, "poseidon"), {"retained": "false", "retained_invalid": "false", "gate_ledger": "false"})
         workflow = (ROOT / ".github/workflows/pareto-review.yml").read_text()
         accounting = workflow.split("  accounting:\n", 1)[1].split("  score:\n", 1)[0]
         self.assertIn("if: needs.classify.outputs.gate_ledger == 'true'", accounting)
