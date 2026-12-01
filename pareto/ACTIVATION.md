@@ -107,9 +107,11 @@ Both PRs need `yukon-unsafe`.
    - no lane re-prices the ledger, and the accounting job runs only for these jobs;
      inactive dev runs show it skipped.
 5. Admission on the three tracks is paused and queued or running work is drained. The
-   production submission inventory still equals the frozen 800 (490 / 208 / 102). Any
-   post-freeze submission has no frozen result and would stop the reorg. Add it first
-   by the procedure in
+   production inventory of AI-valid published packets still equals the frozen results,
+   and its AI-invalid packets equal `pareto/retained-invalid/` (rebuild it with
+   `scripts/build_retained_invalid_inventory.py --check` from a fresh snapshot). Any
+   other submission with a published packet has no result and would stop the reorg. Add
+   it first by the procedure in
    [submissions after the freeze](../docs/PARETO_FROZEN_REORG.md#submissions-after-the-freeze).
 
 ## Steps
@@ -135,10 +137,23 @@ Both PRs need `yukon-unsafe`.
    ```
 
    The descriptor-less baseline takes the live gate path; its schema-3 draft template is
-   reported as an invalid, unscored draft. Every historical job takes the frozen lookup
-   and uploads `reorg-judgment-record` for Yukon's R2 archive.
-4. Verify per track: one tuple and the exact `derived_from` echo in every replay score;
-   record artifacts match the release hashes; R2 archive provenance is complete;
+   reported as an invalid, unscored draft. `submissionScope: "all"` replays every
+   non-cancelled submission, so the historical jobs split three ways:
+   - an AI-valid published packet takes the frozen lookup and uploads the fetched
+     `reorg-judgment-record` for Yukon's R2 archive;
+   - an AI-invalid published packet (`valid: false`, null scores) matches its entry in
+     `pareto/retained-invalid/<family>.json`. It returns `"scores": null` with the exact
+     `derived_from` echo, and uploads a `reorg-judgment-record` built from the committed
+     entry. There is no fetch, token or model call, and it stays `rejected`;
+   - a `failed` submission never had a published packet. It gets a descriptor-less
+     both-field job on the live gate path, and intake rejects its schema-3 claim before
+     the judge or accounting step makes any provider call. Yukon then publishes it as
+     `rejected` with the intake reason, instead of `failed`. That relabelling is expected
+     (15 SHA-256, 2 SHA3-256, 3 BLAKE3). A replay whose candidate push fails again stays
+     `failed`, which is Yukon's permitted skip for a packet-less candidate.
+4. Verify per track: one tuple, or `null` for a retained-invalid packet, and the exact
+   `derived_from` echo in every replay score; record artifacts match the release hashes
+   or the committed invalid inventory; R2 archive provenance is complete;
    validity and human decisions are byte-for-byte unchanged; no provider call or
    candidate process ran in frozen jobs.
 5. Restore admission only after all three tracks verify. New submissions then need

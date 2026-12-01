@@ -44,6 +44,58 @@ and rerun the rebind. That produces a new basis hash, so the switch pins and the
 results files change in a new reviewed PR before activation. Pause admission on the
 three tracks before freezing to avoid this.
 
+### Invalid and failed submissions
+
+A score-only reorg with `submissionScope: "all"` stages every submission that is
+neither cancelled nor deleted. Yukon's `paretoReplaySelectionPredicate` is `true` for
+`all`, and `"successful"` is refused for Pareto. The frozen results cover only
+AI-valid published packets, and two other kinds of submission are replayed as well.
+
+**AI-invalid published packets** (status `rejected`, `validity.valid: false`, null
+scores: 319 SHA-256, 28 SHA3-256, 52 BLAKE3) keep their validity, so each job carries
+a descriptor with `valid: false`. The original both-field result has
+`hasScores = true`, so Yukon issues the descriptor. Without an entry the lookup would
+exit 3, and a failed job on a candidate with a published packet fails the whole batch.
+
+`pareto/retained-invalid/<family>.json` (schema `hashsmash-retained-invalid-v1`,
+canonical JSON) lists each such packet by the full original identity: submission,
+candidate key, packet, and the score and validity evidence with `valid: false`. It
+also records the original null scores and validity reason. When a descriptor has
+`valid: false`:
+
+- it must match exactly one entry of that file, with every identity field equal;
+- the job writes `"scores": null`, the exact `derived_from` echo, and metrics naming
+  the inventory and record hashes. Yukon requires an explicit `null` for a score-only
+  job and republishes the packet unchanged as `rejected`;
+- `reorg-judgment-record` holds `<submission>.retained-invalid.json`, the canonical
+  JSON of `{schema_version, track, inventory {path, sha256}, entry}`. It is
+  deterministic from committed bytes and is never empty;
+- nothing is fetched, the step gets no records token, and no model is called.
+
+An unknown or mismatched invalid descriptor exits 3 like an unknown valid one. A
+`valid: true` descriptor never reads this file, and a `valid: false` one never reads
+the frozen results.
+
+Rebuild or check the inventory from a saved public-API snapshot
+(`subs-<benchmark>.json` per track):
+
+```sh
+python3 scripts/build_retained_invalid_inventory.py --snapshot-dir <snapshot> [--check]
+```
+
+The builder refuses any rejected packet that is AI-valid, scored, unpublished or
+human-decided. It also refuses any invalid entry that is in the frozen results. The
+committed files come from the 2026-12-01 snapshot taken at the admission pause.
+
+**Failed submissions** (15 SHA-256, 2 SHA3-256, 3 BLAKE3) never had a published
+packet. Each gets a descriptor-less both-field job, which takes the live gate-ledger
+path. Intake rejects their schema-3 claims (the gate track requires schema 4 and
+`gate-ledger.json`) before the judge or accounting step makes a provider call. Yukon
+then publishes them as `rejected` with the intake reason, which is the expected
+relabelling. A replay whose candidate push fails again stays `failed`, because Yukon
+permits a packet-less candidate to fail. The workflow does not see the original
+submission identity: the branch and commit name a fresh execution ID.
+
 The lookup key deliberately uses only original identities issued by Yukon before
 the new execution: `benchmark_id`, original `submission_id`, `candidate_key`,
 original selected `packet_id`, and every field of the original score and validity

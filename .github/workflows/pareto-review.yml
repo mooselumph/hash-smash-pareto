@@ -32,6 +32,7 @@ jobs:
       YUKON_EVALUATION: ${{ inputs.yukon_evaluation }}
     outputs:
       retained: ${{ steps.mode.outputs.retained }}
+      retained_invalid: ${{ steps.mode.outputs.retained_invalid }}
       gate_ledger: ${{ steps.mode.outputs.gate_ledger }}
     steps:
       - name: Checkout dispatched commit
@@ -59,8 +60,15 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Fetch and verify frozen result record
+        if: needs.classify.outputs.retained_invalid != 'true'
         env:
           HASHSMASH_RECORDS_READ_TOKEN: ${{ secrets.HASHSMASH_RECORDS_READ_TOKEN }}
+        run: |
+          python3 scripts/frozen_pareto_results_v2.py lookup \
+            --family "$HASHSMASH_SELECTED_FAMILY" \
+            --record-destination "$RUNNER_TEMP/reorg-judgment-record"
+      - name: Build retained invalid record from the committed inventory
+        if: needs.classify.outputs.retained_invalid == 'true'
         run: |
           python3 scripts/frozen_pareto_results_v2.py lookup \
             --family "$HASHSMASH_SELECTED_FAMILY" \
