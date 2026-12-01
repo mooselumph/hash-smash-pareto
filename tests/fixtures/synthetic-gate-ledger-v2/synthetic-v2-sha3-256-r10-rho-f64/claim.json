@@ -1,0 +1,32 @@
+{
+  "attack_class": "ordinary-collision",
+  "baseline_improved": "sha3-256-r10-nominal-v2",
+  "claim": {
+    "memory_log2_bytes": 11.0,
+    "nonuniform_advice_log2_bytes": 0,
+    "preprocessing_log2": 0,
+    "success_probability": 0.6,
+    "time_log2": 131.11891208053,
+    "time_unit": "canonical-complete-hash-equivalents"
+  },
+  "gate_ledger": "gate-ledger.json",
+  "heuristics": [
+    {
+      "evidence_ids": [
+        "proof:98-102"
+      ],
+      "extrapolation": "Standard random-mapping rho bound at LIMIT = 3 * 2^127.",
+      "id": "random-mapping",
+      "limitations": "Not proved for this F and not tested experimentally; no bound is claimed without it.",
+      "role": "score-critical",
+      "scope": "Only the success probability over the start coin; the gate accounting is exact.",
+      "statement": "For a uniform start X0, the rho sequence of the fixed function F has the first-repeat distribution of a uniformly random mapping on 256-bit words."
+    }
+  ],
+  "lane": "exploratory",
+  "restrictions": [],
+  "rounds": 10,
+  "schema_version": 4,
+  "submission_state": "ready",
+  "target_profile": "sha3-256-r10-prefix-v1"
+}
