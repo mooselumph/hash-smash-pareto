@@ -1,20 +1,32 @@
 {
-  "schema_version": 3,
-  "submission_state": "draft",
-  "target_profile": "blake3-r1-prefix-v1",
   "attack_class": "ordinary-collision",
-  "rounds": 1,
+  "baseline_improved": "blake3-r3-nominal-v2",
   "claim": {
-    "time_log2": 128.0,
-    "time_unit": "target-compressions",
-    "memory_log2_bytes": 0,
-    "preprocessing_log2": 0,
-    "success_probability": 0.39,
-    "nonuniform_advice_log2_bytes": 0
+    "memory_log2_bytes": 11.0,
+    "nonuniform_advice_log2_bytes": 0,
+    "preprocessing_log2": 0.403,
+    "success_probability": 0.6,
+    "time_log2": 131.282754890606,
+    "time_unit": "canonical-complete-hash-equivalents"
   },
-  "restrictions": [],
-  "baseline_improved": "blake3-r1-nominal-v2",
-  "certificate_manifest": "certificates/manifest.json",
+  "gate_ledger": "gate-ledger.json",
+  "heuristics": [
+    {
+      "evidence_ids": [
+        "proof:99-103"
+      ],
+      "extrapolation": "Standard random-mapping rho bound at LIMIT = 3 * 2^127.",
+      "id": "random-mapping",
+      "limitations": "Not proved for this F and not tested experimentally; no bound is claimed without it.",
+      "role": "score-critical",
+      "scope": "Only the success probability over the start coin; the gate accounting is exact.",
+      "statement": "For a uniform start X0, the tail and cycle lengths of the fixed function F's rho sequence are distributed as for a uniformly random mapping on 256-bit words, including the probability that X0 lies on a cycle."
+    }
+  ],
   "lane": "exploratory",
-  "heuristics": []
+  "restrictions": [],
+  "rounds": 3,
+  "schema_version": 4,
+  "submission_state": "ready",
+  "target_profile": "blake3-r3-prefix-v1"
 }
