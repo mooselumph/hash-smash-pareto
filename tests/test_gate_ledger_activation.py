@@ -30,6 +30,8 @@ from verifier.intake import validate_candidate
 from verifier.io import canonical_json_bytes, sha256_bytes
 from verifier.keccak import sha3_256
 
+from tests import manifest_forms
+
 ROOT = Path(__file__).resolve().parents[1]
 SYNTHETIC = ROOT / "tests/fixtures/synthetic-gate-ledger-v1"
 BASIS_SHA256 = "c7c287d0bb3fe94c2316a260af657ac3212d080de71333e313f7c802bee6470e"
@@ -114,7 +116,7 @@ def yukon_manifest_issues(manifest):
 
 class ActivatedManifestTests(unittest.TestCase):
     def setUp(self):
-        self.inactive = load("pareto/benchmark.json")
+        self.inactive = manifest_forms.inactive_manifest()
         self.active = load("pareto/activation/benchmark.json")
 
     def test_committed_artifacts_are_current(self):
@@ -362,10 +364,11 @@ class GateCostModelTests(unittest.TestCase):
 
 class ActivationScriptTests(unittest.TestCase):
     def test_apply_writes_only_the_reviewed_artifact_and_refuses_reapplication(self):
+        inactive = manifest_forms.inactive_manifest_text()
         with tempfile.TemporaryDirectory() as directory:
             manifest = Path(directory) / "benchmark.json"
             artifact = Path(directory) / "activated.json"
-            shutil.copyfile(activation.MANIFEST, manifest)
+            manifest.write_text(inactive)
             shutil.copyfile(activation.ACTIVATED, artifact)
             with patch.object(activation, "MANIFEST", manifest), patch.object(activation, "ACTIVATED", artifact):
                 self.assertEqual(activation.main(["apply"]), 0)
@@ -376,11 +379,11 @@ class ActivationScriptTests(unittest.TestCase):
             stale = json.loads(artifact.read_text())
             stale["tracks"][0]["description"] = "edited"
             artifact.write_text(json.dumps(stale))
-            shutil.copyfile(activation.MANIFEST, manifest)
+            manifest.write_text(inactive)
             with patch.object(activation, "MANIFEST", manifest), patch.object(activation, "ACTIVATED", artifact):
                 self.assertEqual(activation.main(["--check"]), 1)
                 self.assertEqual(activation.main(["apply"]), 1)
-                self.assertEqual(manifest.read_bytes(), activation.MANIFEST.read_bytes())
+                self.assertEqual(manifest.read_text(), inactive)
 
 
 if __name__ == "__main__":

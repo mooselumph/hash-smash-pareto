@@ -16,6 +16,8 @@ from scripts import frozen_pareto_results as frozen, pareto_pipeline
 from scripts.stage_pareto_score import stage
 from verifier.io import canonical_json_bytes, sha256_bytes
 
+from tests import manifest_forms
+
 
 ROOT = Path(__file__).resolve().parents[1]
 UUIDS = [f"00000000-0000-4000-8000-{index:012d}" for index in range(1, 20)]
@@ -318,7 +320,7 @@ class WorkflowContractTests(unittest.TestCase):
 
     def test_artifact_selection_and_archive_policy_are_distinct(self):
         # Retention is selected only by the activated manifest, for the three reorg families.
-        inactive = json.loads((ROOT / "pareto/benchmark.json").read_text())
+        inactive = manifest_forms.inactive_manifest()
         self.assertFalse(any("artifactArchive" in track["runner"] for track in inactive["tracks"]))
         manifest = json.loads((ROOT / "pareto/activation/benchmark.json").read_text())
         for track in manifest["tracks"]:
@@ -338,10 +340,9 @@ class WorkflowContractTests(unittest.TestCase):
         ):
             value = evaluation(retained=False, fields=fields)
             self.assertFalse(frozen.classify_evaluation(json.dumps(value)))
-        active = json.loads((ROOT / "pareto/benchmark.json").read_text())
         self.assertTrue(all(
             "retained_result" not in track["paretoPolicies"]["scoring"]
-            for track in active["tracks"]
+            for track in manifest_forms.inactive_manifest()["tracks"]
         ))
         prospective = json.loads(
             (ROOT / "pareto/reorg-policies/hashsmash-gate-cap-v8-retained-v1.json").read_text()

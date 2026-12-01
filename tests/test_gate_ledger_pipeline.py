@@ -19,6 +19,7 @@ from scripts import pareto_gate_ledger as live
 from scripts import pareto_pipeline as pipeline
 from scripts.hashsmash_pipeline import RunPaths
 from tests import gate_ledger_fixtures as fx
+from tests import manifest_forms
 from tests.test_gate_ledger_review import Transport
 from judge import gate_ledger_review as review
 from verifier.io import sha256_bytes
@@ -98,8 +99,7 @@ class SwitchTests(unittest.TestCase):
         self.assertEqual(policy["activation"], "inactive")
         self.assertEqual(policy["supersedes"], "hashsmash-gate-cap-v8-retained-v1")
         switch.verify_pins()
-        manifest = json.loads((ROOT / "pareto/benchmark.json").read_text())
-        for track in manifest["tracks"]:
+        for track in manifest_forms.inactive_manifest()["tracks"]:
             self.assertNotIn("reorg_policy", track["paretoPolicies"]["scoring"])
         self.assertFalse(switch.is_active("blake3", evaluation(active=False)))
         self.assertTrue(switch.is_active("blake3", evaluation()))

@@ -128,6 +128,20 @@ Both PRs need `yukon-unsafe`.
    `apply` refuses a stale activated manifest. If `pareto/benchmark.json` changed after
    the merge, rerun `python3 scripts/activate_gate_ledger_switch.py build`, review the
    new artifact, and commit it before applying.
+
+   Then run the full suites in the activated form, on the applied tree, before opening the
+   PR. Every live job runs `pareto/setup.sh` as its "Check the trusted adapter" step, and
+   it is the manifest's `setupCommand`, so a test that fails there fails every
+   descriptor-less job, including the reorg baselines:
+
+   ```sh
+   bash pareto/setup.sh
+   python3 -m unittest discover -s tests
+   python3 scripts/validate_frontier_config.py
+   ```
+
+   All must pass. The tests accept only the exact committed activated form
+   (`tests/manifest_forms.py`); a partially applied manifest fails them.
 2. Open the activation PR with `yukon-unsafe`, get human review, and merge it.
 3. The challenge owner requests one track-scoped score-only reorg per family, one at a
    time, against the merged commit:
