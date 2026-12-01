@@ -37,6 +37,7 @@ from verifier.io import atomic_write_bytes, atomic_write_json, canonical_json_by
 SCHEMA_BASIS = "hashsmash-offline-ledger-basis-v1"
 BASIS_ID = "hashsmash-offline-ledger-basis-v1"
 MANIFEST_NAME = "records-release-manifest.json"
+SUPPLEMENT_NAME = "post-freeze-supplement.json"
 TAGS = {family: f"reorg-records-{family}-v1" for family in consolidate.TRACKS}
 
 
@@ -140,7 +141,7 @@ def basis_document(consolidated: Path, final: dict, rebound: dict, manifests: di
                 "record_asset_sha256": entry["record_asset"]["sha256"],
             })
     rows.sort(key=lambda row: (row["track"], row["submission_id"]))
-    return {
+    document = {
         "schema_version": SCHEMA_BASIS,
         "basis_id": BASIS_ID,
         "statement": (
@@ -163,6 +164,15 @@ def basis_document(consolidated: Path, final: dict, rebound: dict, manifests: di
         "entry_count": len(rows),
         "entries": rows,
     }
+    supplement = consolidated / SUPPLEMENT_NAME
+    if supplement.is_file():
+        # Post-freeze records added by scripts/consolidate_post_freeze_reorg.py; absent for the 800.
+        value = read_json(supplement)
+        document["post_freeze_supplement"] = {
+            "consolidator": value["consolidator"], "sha256": sha(supplement.read_bytes()),
+            "submission_count": len(value["submission_ids"]),
+        }
+    return document
 
 
 def basis_policy(basis_bytes: bytes) -> dict:

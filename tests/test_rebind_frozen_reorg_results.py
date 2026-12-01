@@ -64,6 +64,18 @@ class RebindTests(unittest.TestCase):
         self.assertEqual(policy["scoring_policy_sha256"], sha(b"basis"))
         self.assertEqual(policy["prompt_id"], rebind.v2.ENGINE_VERSION)
 
+    def test_basis_binds_a_post_freeze_supplement_only_when_present(self):
+        (self.local / "relabel-proof-v1.json").write_bytes(b"{}")
+        (self.local / "final-results-v1.json").write_bytes(b"{}")
+        without = rebind.basis_document(self.local, {"records": []}, {}, {})
+        self.assertNotIn("post_freeze_supplement", without)
+        supplement = b'{"consolidator": {"path": "p", "sha256": "s"}, "submission_ids": ["a", "b"]}'
+        (self.local / rebind.SUPPLEMENT_NAME).write_bytes(supplement)
+        value = rebind.basis_document(self.local, {"records": []}, {}, {})
+        self.assertEqual(value["post_freeze_supplement"], {
+            "consolidator": {"path": "p", "sha256": "s"}, "sha256": sha(supplement), "submission_count": 2})
+        self.assertEqual({key: item for key, item in value.items() if key != "post_freeze_supplement"}, without)
+
     def test_fake_transport_serves_only_the_named_repository(self):
         fake = rebind.FakeTransport("owner/repo", {5: {"id": 5}}, {7: b"bytes"}, "tok")
         self.addCleanup(fake.close)
