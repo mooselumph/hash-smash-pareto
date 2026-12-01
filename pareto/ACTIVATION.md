@@ -146,15 +146,17 @@ Both PRs need `yukon-unsafe`.
 3. Choose the replay order first. The reorg is one-shot per track (see
    [retries and re-runs](#retries-and-re-runs)), so it cannot be tried serially and then
    repeated in parallel. `paretoScope.replayOrder` defaults to `serial`, which runs one
-   replay at a time across the batch in original submission order. The dev rehearsal
-   measured about one minute per replay, so roughly 1,250 replays need more than 20 hours.
-   `parallel` keeps the baseline-first barrier, halts new claims after any failure,
-   and keeps per-track dispatch in submission order, but lets replays overlap up to the
-   track's `runner.maxConcurrentWorkflows` (unset here, so bounded only by Yukon worker
-   slots and the repository's GitHub Actions concurrency). Every frozen, retained-invalid
-   and failed-submission replay depends only on committed bytes and its own descriptor,
-   so the order does not affect any judgment. Use `parallel` unless the operator
-   decides otherwise.
+   replay at a time across the batch in original submission order. `parallel` keeps the
+   baseline-first barrier and halts new claims after any failure. It claims replays
+   concurrently, but Yukon still lets a replay dispatch its workflow only after every
+   earlier replay on the track has been picked up by a runner, which Yukon observes by
+   polling. So per-track overlap stays near one run; `runner.maxConcurrentWorkflows` does
+   not raise it. On dev BLAKE3 (82 jobs, runs of about 27 s), serial took 82 minutes (one
+   dispatch per 56 s) and parallel 57 minutes (one per 30 s, at most two runs at once). At
+   those rates the 1,252 replays need about 21 hours serial or about 15 hours parallel.
+   Every frozen, retained-invalid and failed-submission replay depends only on committed
+   bytes and its own descriptor, so the order does not affect any judgment. Use
+   `parallel` unless the operator decides otherwise.
 
    The challenge owner then requests one track-scoped score-only reorg per family, one at
    a time, against the merged commit:
