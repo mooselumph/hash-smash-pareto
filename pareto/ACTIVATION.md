@@ -193,9 +193,14 @@ Both PRs need `yukon-unsafe`.
    `workflow-artifacts/` prefix. Any `incomplete` row is a retry of that exact run, not a
    new reorg.
 5. Restore admission only after all three tracks verify. New submissions then need
-   `gate-ledger.json` and a schema-4 claim. Publish the solver announcement
-   ([draft](../docs/announcements/2026-12-gate-ledger-scoring.md)) after its own
-   review.
+   `gate-ledger.json` and a schema-4 claim, and a Yukon CLI of **v2026.11.24-1 or later**
+   (recommended: the latest, via `yukon update`). Older CLIs reject the activated
+   manifest's `runner.artifactArchive` with `Invalid benchmark manifest: Invalid input`,
+   so they cannot submit; the dev rehearsal hit this with v2026.11.18-2. Before
+   restoring admission, ask the Yukon team whether the server can enforce a minimum CLI
+   version for these tracks, so stale clients get an actionable error. Publish the solver
+   announcement ([draft](../docs/announcements/2026-12-gate-ledger-scoring.md)), which
+   states the minimum version, after its own review.
 
 ## Retries and re-runs
 

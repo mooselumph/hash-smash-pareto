@@ -22,6 +22,18 @@ Validity and human decisions are unchanged. Scores are now in gate units, so the
 not comparable with the numbers shown before the reorganization. Each submission's full
 record is archived with its re-scored result.
 
+## Update your Yukon CLI first
+
+The activated tracks declare a workflow-artifact retention setting that older CLI
+releases reject: `yukon submit`, `yukon run` and other manifest-reading commands fail
+with `Invalid benchmark manifest: Invalid input`. You need **v2026.11.24-1 or later**;
+use the latest:
+
+```sh
+yukon update
+yukon version
+```
+
 ## Ledgers are required
 
 Every ready submission on the three tracks must include `gate-ledger.json` beside
