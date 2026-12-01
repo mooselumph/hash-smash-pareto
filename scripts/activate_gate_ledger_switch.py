@@ -3,8 +3,9 @@
 
 Activation is exactly one change to pareto/benchmark.json. For each of SHA-256,
 SHA3-256 and BLAKE3 it replaces `paretoPolicies.scoring` with the switch's
-`activated_scoring` envelope and sets `runner.artifactArchive` to the frozen
-record artifact. Every other byte, including Poseidon, is unchanged.
+`activated_scoring` envelope, sets `runner.artifactArchive` to the frozen
+record artifact and sets `runner.maxConcurrentWorkflows` to the per-track workflow cap.
+Every other byte, including Poseidon, is unchanged.
 
   build   write pareto/activation/benchmark.json from the current manifest
   --check verify the committed activated manifest matches the current manifest
@@ -28,6 +29,9 @@ from pareto import gate_ledger  # noqa: E402
 MANIFEST = ROOT / "pareto/benchmark.json"
 ACTIVATED = ROOT / "pareto/activation/benchmark.json"
 ARCHIVE = {"names": ["reorg-judgment-record"]}
+# Enables Yukon's within-track parallel replay dispatch (Yukon 671d5663) and stays as the
+# per-track live-validation concurrency limit after the reorg.
+MAX_CONCURRENT_WORKFLOWS = 8
 
 
 def render(value: dict) -> str:
@@ -49,6 +53,7 @@ def activated(manifest: dict) -> dict:
             raise SystemExit(f"{track['name']}: manifest is already activated")
         track["paretoPolicies"]["scoring"] = deepcopy(scoring)
         track["runner"]["artifactArchive"] = deepcopy(ARCHIVE)
+        track["runner"]["maxConcurrentWorkflows"] = MAX_CONCURRENT_WORKFLOWS
     return result
 
 

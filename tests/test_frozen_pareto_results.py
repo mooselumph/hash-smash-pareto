@@ -322,13 +322,16 @@ class WorkflowContractTests(unittest.TestCase):
         # Retention is selected only by the activated manifest, for the three reorg families.
         inactive = manifest_forms.inactive_manifest()
         self.assertFalse(any("artifactArchive" in track["runner"] for track in inactive["tracks"]))
+        self.assertFalse(any("maxConcurrentWorkflows" in track["runner"] for track in inactive["tracks"]))
         manifest = json.loads((ROOT / "pareto/activation/benchmark.json").read_text())
         for track in manifest["tracks"]:
             runner = track["runner"]
             if track["name"] == "poseidon":
                 self.assertNotIn("artifactArchive", runner)
+                self.assertNotIn("maxConcurrentWorkflows", runner)
                 continue
             self.assertEqual(runner["artifactArchive"]["names"], ["reorg-judgment-record"])
+            self.assertEqual(runner["maxConcurrentWorkflows"], 8)
             self.assertNotEqual(runner["scoreArtifactName"], "reorg-judgment-record")
         workflow = (ROOT / ".github/workflows/pareto-review.yml").read_text()
         self.assertEqual(workflow.count("name: reorg-judgment-record"), 1)

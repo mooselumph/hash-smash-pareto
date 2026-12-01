@@ -305,12 +305,11 @@ ceiling is about 6,300 minutes.
 Yukon permits only one challenge reorg at a time and runs each track's baseline first.
 With the default `replayOrder: "serial"` it then runs one historical replay at a time
 in original submission order. `replayOrder: "parallel"` claims replays concurrently and
-still stops new claims after any failure, but a replay may dispatch its workflow only
-after every earlier replay on the track has been picked up by a runner, as Yukon observes
-by polling. Per-track overlap therefore stays near one run, and
-`runner.maxConcurrentWorkflows` does not raise it. The dev rehearsal on 82 BLAKE3 jobs
-(runs of about 27 s) measured 82 minutes serial (one dispatch per 56 s) and 57 minutes
-parallel (one per 30 s, at most two runs at once): about 21 or 15 hours for the 1,252
-replays. Each workflow still runs classification and lookup sequentially. Concurrency,
+stops new claims after any failure. With Yukon `671d5663` and the activated
+`runner.maxConcurrentWorkflows` of 8, replays of one parallel reorg on a track dispatch up to
+that cap without waiting for each other's runner pickup. Without the cap, a replay waited
+until every earlier replay on the track had been picked up: the dev rehearsal on 82 BLAKE3
+jobs (runs of about 27 s) measured 82 minutes serial and 57 minutes uncapped parallel, at most
+two runs at once, which is about 21 or 15 hours for the 1,252 replays. Each workflow still runs classification and lookup sequentially. Concurrency,
 network latency and GitHub queue time affect wall-clock duration but not this
 execution-minute estimate.

@@ -9,12 +9,17 @@ never affected.
 
 Activation is one reviewed commit that replaces `pareto/benchmark.json` with the
 committed [activated manifest](./activation/benchmark.json). For each of the three
-families it changes exactly two values:
+families it changes exactly three values:
 
 | Key | Inactive (merged default) | Activated |
 | --- | --- | --- |
 | `paretoPolicies.scoring` | `hashsmash-scalar-tm-v1`, `collision-frontier-v5`, `target-compressions` | `hashsmash-gate-tm-v2`, `collision-gates-v2`, `canonical-complete-hash-equivalents`, `memoryFormulaId`, plus `reorg_policy: hashsmash-gate-ledger-v1-retained-v1` and `retained_result: yukon-retained-result-v1` |
 | `runner.artifactArchive` | absent | `{"names": ["reorg-judgment-record"]}` |
+| `runner.maxConcurrentWorkflows` | absent | `8` |
+
+The workflow cap enables Yukon #1732's within-track parallel replay dispatch (Yukon commit
+`671d5663`, which must be deployed in production before the reorg), and it stays in force
+afterwards as a limit of 8 concurrent live validations per track.
 
 Nothing else changes: not code, the switch file, workflows, the Poseidon track,
 admission or candidate templates. The adapter selects every activated behavior from
@@ -160,15 +165,14 @@ Both PRs need `yukon-unsafe`.
    [retries and re-runs](#retries-and-re-runs)), so it cannot be tried serially and then
    repeated in parallel. `paretoScope.replayOrder` defaults to `serial`, which runs one
    replay at a time across the batch in original submission order. `parallel` keeps the
-   baseline-first barrier and halts new claims after any failure. It claims replays
-   concurrently, but Yukon still lets a replay dispatch its workflow only after every
-   earlier replay on the track has been picked up by a runner, which Yukon observes by
-   polling. So per-track overlap stays near one run; `runner.maxConcurrentWorkflows` does
-   not raise it. On dev BLAKE3 (82 jobs, runs of about 27 s), serial took 82 minutes (one
-   dispatch per 56 s) and parallel 57 minutes (one per 30 s, at most two runs at once). At
-   those rates the 1,252 replays need about 21 hours serial or about 15 hours parallel.
-   Every frozen, retained-invalid and failed-submission replay depends only on committed
-   bytes and its own descriptor, so the order does not affect any judgment. Use
+   baseline-first barrier and halts new claims after any failure. With Yukon `671d5663` and
+   the activated `runner.maxConcurrentWorkflows` of 8, replays of one parallel reorg on a
+   track dispatch up to that cap without waiting for each other's runner pickup. Before
+   that change (or on a track without a cap), each replay waited until every earlier replay
+   on the track had been picked up, so overlap stayed near one run: on dev BLAKE3 (82 jobs,
+   runs of about 27 s) serial took 82 minutes and uncapped parallel 57 minutes, at most two
+   runs at once. Every frozen, retained-invalid and failed-submission replay depends only on
+   committed bytes and its own descriptor, so the order does not affect any judgment. Use
    `parallel` unless the operator decides otherwise.
 
    The challenge owner then requests one track-scoped score-only reorg per family, one at

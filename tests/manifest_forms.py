@@ -22,6 +22,7 @@ def _deactivated(manifest: dict) -> dict:
         if track["name"] in switch.FAMILIES:
             track["paretoPolicies"]["scoring"] = evaluation_policies(track["name"])["scoring"]
             track["runner"].pop("artifactArchive")
+            track["runner"].pop("maxConcurrentWorkflows")
     return inactive
 
 

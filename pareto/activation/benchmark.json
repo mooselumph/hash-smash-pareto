@@ -70,7 +70,8 @@
           "names": [
             "reorg-judgment-record"
           ]
-        }
+        },
+        "maxConcurrentWorkflows": 8
       }
     },
     {
@@ -141,7 +142,8 @@
           "names": [
             "reorg-judgment-record"
           ]
-        }
+        },
+        "maxConcurrentWorkflows": 8
       }
     },
     {
@@ -212,7 +214,8 @@
           "names": [
             "reorg-judgment-record"
           ]
-        }
+        },
+        "maxConcurrentWorkflows": 8
       }
     },
     {

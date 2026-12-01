@@ -102,6 +102,9 @@ def yukon_manifest_issues(manifest):
                 issues.append(f"{where}.runner: strict github-actions runner")
             if not re.fullmatch(r"[A-Za-z0-9._-]+\.(yml|yaml)", str(runner.get("workflow", ""))):
                 issues.append(f"{where}.runner.workflow: invalid")
+            cap = runner.get("maxConcurrentWorkflows")
+            if cap is not None and (type(cap) is not int or cap < 1):
+                issues.append(f"{where}.runner.maxConcurrentWorkflows: positive integer")
             archive = runner.get("artifactArchive")
             if archive is not None:
                 if not isinstance(archive, dict) or not archive or set(archive) - {"names", "prefixes"}:
@@ -129,6 +132,9 @@ class ActivatedManifestTests(unittest.TestCase):
         broken = deepcopy(self.active)
         broken["tracks"][0]["runner"]["artifactArchive"] = {"names": []}
         self.assertTrue(yukon_manifest_issues(broken))
+        broken = deepcopy(self.active)
+        broken["tracks"][0]["runner"]["maxConcurrentWorkflows"] = 0
+        self.assertTrue(yukon_manifest_issues(broken))
 
     def test_forms_differ_only_in_the_intended_keys(self):
         inactive, active = deepcopy(self.inactive), deepcopy(self.active)
@@ -140,9 +146,12 @@ class ActivatedManifestTests(unittest.TestCase):
                                  switch.active_evaluation_policies(after["name"])["scoring"])
                 self.assertNotIn("artifactArchive", before["runner"])
                 self.assertEqual(after["runner"]["artifactArchive"], {"names": ["reorg-judgment-record"]})
+                self.assertNotIn("maxConcurrentWorkflows", before["runner"])
+                self.assertEqual(after["runner"]["maxConcurrentWorkflows"], activation.MAX_CONCURRENT_WORKFLOWS)
                 for value in (before, after):
                     value["paretoPolicies"].pop("scoring")
                     value["runner"].pop("artifactArchive", None)
+                    value["runner"].pop("maxConcurrentWorkflows", None)
                 changed.append(before["name"])
         self.assertEqual(changed, list(switch.FAMILIES))
         self.assertEqual(inactive, active)
