@@ -14,10 +14,11 @@ gate count D of one complete 32-byte hash of the selected round count
 more rounds, and lower `normalizedTimeMemoryLog2 = timeLog2 + max(0, memoryLog2Bytes − 20)`.
 Orchard/Poseidon is unchanged.
 
-**Historical scores were re-scored.** Every one of the 800 earlier submissions on these
-three tracks (490 SHA-256, 208 SHA3-256, 102 BLAKE3) was re-scored once under the
+**Historical scores were re-scored.** Every one of the 833 earlier valid submissions on
+these three tracks (511 SHA-256, 208 SHA3-256, 114 BLAKE3) was re-scored once under the
 reorganization. The organizers rebuilt each submission's evidence offline, verified its
-accounting as a gate ledger or computed a conservative floor, and froze the result.
+accounting as a gate ledger or computed a conservative floor, and froze the result. The
+399 earlier submissions that the review found invalid keep that result with no score.
 Validity and human decisions are unchanged. Scores are now in gate units, so they are
 not comparable with the numbers shown before the reorganization. Each submission's full
 record is archived with its re-scored result.
