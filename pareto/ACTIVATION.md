@@ -143,11 +143,24 @@ Both PRs need `yukon-unsafe`.
    All must pass. The tests accept only the exact committed activated form
    (`tests/manifest_forms.py`); a partially applied manifest fails them.
 2. Open the activation PR with `yukon-unsafe`, get human review, and merge it.
-3. The challenge owner requests one track-scoped score-only reorg per family, one at a
-   time, against the merged commit:
+3. Choose the replay order first. The reorg is one-shot per track (see
+   [retries and re-runs](#retries-and-re-runs)), so it cannot be tried serially and then
+   repeated in parallel. `paretoScope.replayOrder` defaults to `serial`, which runs one
+   replay at a time across the batch in original submission order. The dev rehearsal
+   measured about one minute per replay, so roughly 1,250 replays need more than 20 hours.
+   `parallel` keeps the baseline-first barrier, halts new claims after any failure,
+   and keeps per-track dispatch in submission order, but lets replays overlap up to the
+   track's `runner.maxConcurrentWorkflows` (unset here, so bounded only by Yukon worker
+   slots and the repository's GitHub Actions concurrency). Every frozen, retained-invalid
+   and failed-submission replay depends only on committed bytes and its own descriptor,
+   so the order does not affect any judgment. Use `parallel` unless the operator
+   decides otherwise.
+
+   The challenge owner then requests one track-scoped score-only reorg per family, one at
+   a time, against the merged commit:
 
    ```json
-   {"trackScope":"track","submissionScope":"all","paretoScope":{"scores":true,"validity":"unchanged"}}
+   {"trackScope":"track","submissionScope":"all","paretoScope":{"scores":true,"validity":"unchanged","replayOrder":"parallel"}}
    ```
 
    The descriptor-less baseline takes the live gate path; its schema-3 draft template is
@@ -170,13 +183,36 @@ Both PRs need `yukon-unsafe`.
    or the committed invalid inventory; R2 archive provenance is complete;
    validity and human decisions are byte-for-byte unchanged; no provider call or
    candidate process ran in frozen jobs.
+
+   The challenge owner cannot see R2 provenance: `GET /api/jobs/:id` is restricted to the
+   job account, and the review endpoints show only the original judge run. A Yukon
+   operator must confirm, for every replay job in the batch, that the job output records
+   `provenance.artifactArchive.status = "complete"` with a key under the R2
+   `workflow-artifacts/` prefix. Any `incomplete` row is a retry of that exact run, not a
+   new reorg.
 5. Restore admission only after all three tracks verify. New submissions then need
    `gate-ledger.json` and a schema-4 claim. Publish the solver announcement
    ([draft](../docs/announcements/2026-12-gate-ledger-scoring.md)) after its own
    review.
 
+## Retries and re-runs
+
+A retained descriptor carries the identities of the submission's **current** packet.
+The frozen results and the retained-invalid inventory are keyed to the packets published
+before the reorg.
+
+- **A failed, unpublished reorg** leaves every packet unchanged. Correct the cause and
+  request a new reorg with the same committed files.
+- **After a reorg publishes, the files are spent for that track.** Each replay created a
+  new current packet, so every descriptor in any later score-only reorg matches no
+  entry. The first replay exits 3 and the batch fails closed without publishing; the dev
+  rehearsal observed exactly this. A re-run or a rollback reorg on that track needs either
+  frozen and retained-invalid files re-keyed to the new packets, in a reviewed change, or
+  the inactive manifest, under which jobs carry no descriptor.
+
 ## Rollback
 
 Before a reorg publishes, revert the activation commit in a new `yukon-unsafe` PR and
 leave admission paused. After publication, the prior scores are history; a rollback
-is a new reorg, not a revert of published results.
+is a new reorg, not a revert of published results. Its source must be the inactive
+manifest or re-keyed files (see [retries and re-runs](#retries-and-re-runs)).

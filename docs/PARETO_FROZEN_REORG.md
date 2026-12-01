@@ -264,19 +264,25 @@ Use toy/dev tracks and do not reuse production identities.
    UUID:
 
    ```json
-   {"trackScope":"track","submissionScope":"all","paretoScope":{"scores":true,"validity":"unchanged"}}
+   {"trackScope":"track","submissionScope":"all","paretoScope":{"scores":true,"validity":"unchanged","replayOrder":"parallel"}}
    ```
 
+   Choose `replayOrder` before this request: the frozen files are spent once the
+   reorg publishes, so the same track cannot be replayed again in the other order
+   without re-keyed files (see [activation](../pareto/ACTIVATION.md#retries-and-re-runs)).
 4. Operator verifies the baseline took the descriptor-less live path; every
    historical job took the frozen path; score artifacts contain one tuple and the
    exact descriptor echo; record artifacts match the release hashes; Yukon R2
    provenance reports a complete archive; validity and human decisions are
    byte-for-byte unchanged; and no provider call or candidate process ran in the
-   frozen jobs.
+   frozen jobs. R2 provenance is visible only to a Yukon operator, who checks
+   `provenance.artifactArchive.status = "complete"` in every replay job's output.
 5. Owner verifies atomic publication and the paused post-reorg state, then resumes
    the previous dev configuration or opens admission explicitly. On any mismatch,
    leave the track paused, preserve the failed batch, correct the source/release,
-   drain, and start a new reorg.
+   drain, and start a new reorg. An unpublished failed batch leaves the packets
+   unchanged, so the same files can be reused; after a publication they must be
+   re-keyed to the new current packets.
 
 Repeat separately for one toy track per family before any production proposal.
 Only one reorg may run for the challenge at a time.
@@ -296,8 +302,13 @@ minute rounding, so budget roughly 2–3 billed minutes per run, about 2,500–3
 Linux minutes, plus a small baseline allowance. A conservative five-minute-per-run
 ceiling is about 6,300 minutes.
 
-Yukon serializes historical replay jobs in original submission order after the
-track baseline succeeds, and permits only one challenge reorg at a time. Effective
-candidate workflow concurrency is therefore one, not about 1,250; each workflow
-also runs classification and lookup sequentially. Network latency and GitHub queue
-time affect wall-clock duration but not this execution-minute estimate.
+Yukon permits only one challenge reorg at a time and runs each track's baseline first.
+With the default `replayOrder: "serial"` it then runs one historical replay at a time
+in original submission order; the dev rehearsal measured about one minute per replay
+(82 BLAKE3 jobs in 82 minutes), so 1,250 replays take more than 20 hours.
+`replayOrder: "parallel"` removes only that ordering wait: dispatch per track stays in
+submission order and new claims stop after any failure, but replays overlap up to the
+track's `runner.maxConcurrentWorkflows` (unset, so bounded by Yukon worker slots and the
+repository's GitHub Actions concurrency). Each workflow still runs classification and
+lookup sequentially. Concurrency, network latency and GitHub queue time affect
+wall-clock duration but not this execution-minute estimate.
