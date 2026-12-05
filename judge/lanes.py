@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import math
 from pathlib import Path
@@ -26,6 +27,24 @@ OBLIGATIONS = {
     "lane_adjudicator": (),
 }
 
+# Successor rubrics that only the activated gate-ledger path selects (pareto/gate_ledger.py).
+# Without an override every stage uses its -v1 rubric, byte for byte.
+RUBRIC_SUCCESSORS = {"common": "paired-common-v2.md", "lane_cost": "lane-cost-v2.md"}
+_RUBRIC_OVERRIDES: dict[str, str] = {}
+
+
+@contextmanager
+def rubric_overrides(overrides: Mapping[str, str]):
+    if any(RUBRIC_SUCCESSORS.get(stage) != name for stage, name in overrides.items()):
+        raise ValueError("unknown paired-review rubric override")
+    previous = dict(_RUBRIC_OVERRIDES)
+    _RUBRIC_OVERRIDES.update(overrides)
+    try:
+        yield
+    finally:
+        _RUBRIC_OVERRIDES.clear()
+        _RUBRIC_OVERRIDES.update(previous)
+
 
 def load_lane_schema() -> dict[str, Any]:
     return json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -38,8 +57,10 @@ def load_lane_prompt(stage: str, strategy: str) -> str:
 
     if stage not in LANE_STAGES:
         raise ValueError(f"unknown paired review stage: {stage!r}")
-    common = (PROMPT_DIR / "paired-common-v1.md").read_text(encoding="utf-8").strip()
-    rubric = (PROMPT_DIR / f"{stage.replace('_', '-')}-v1.md").read_text(encoding="utf-8").strip()
+    common_name = _RUBRIC_OVERRIDES.get("common", "paired-common-v1.md")
+    common = (PROMPT_DIR / common_name).read_text(encoding="utf-8").strip()
+    rubric_name = _RUBRIC_OVERRIDES.get(stage, f"{stage.replace('_', '-')}-v1.md")
+    rubric = (PROMPT_DIR / rubric_name).read_text(encoding="utf-8").strip()
     strategy_prompt = load_strategy_prompt(strategy).replace("SHA-1", "target")
     return (
         f"{common}\n\nREVIEW STRATEGY: {strategy}\n{strategy_prompt}"

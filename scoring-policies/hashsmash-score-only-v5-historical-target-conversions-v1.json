@@ -1,0 +1,106 @@
+{
+  "id": "hashsmash-score-only-v5-historical-target-conversions-v1",
+  "version": 1,
+  "base_conversion": {
+    "id": "collision-frontier-v5-k6375-v1",
+    "cost_model_id": "collision-gates-v2",
+    "cost_model_sha256": "3bfaf453151189d9d3d5c5d925417cdd9d4ddd9ca5b41283a12cf29260595f2d",
+    "gate_cap_per_covered_primitive": 6375
+  },
+  "entries": {
+    "sha256-r39": {
+      "conversion_id": "collision-frontier-v5-k6375-sha256-r39-historical-v1",
+      "source_cost_model_id": "collision-frontier-v5",
+      "source_time_unit": "target-compressions",
+      "source_reference_operation_cost": 2812,
+      "source_reference_operation_cost_role": "C is the authenticated historical word-operation normalizer denominator for one selected-round target compression. It is not the Boolean normalization denominator.",
+      "source_operation_weights": {
+        "target_compression": 1,
+        "word_operation": 0.00035561877667140827
+      },
+      "source_unit": {
+        "primitive": "SHA-256 compression",
+        "rounds": 39,
+        "round_selection": "Execute standard SHA-256 compression round indices 0 through 38 inclusive.",
+        "compression_count": 1,
+        "incoming_chaining_state": "One arbitrary 256-bit state supplied as eight 32-bit words.",
+        "message_block": "One arbitrary 512-bit block supplied as sixteen 32-bit words.",
+        "message_length": null,
+        "padding": null,
+        "initialization_vector": null,
+        "schedule": "Use the standard SHA-256 message expansion and round constants at their original indices.",
+        "feed_forward": "Add every final working-state word to the corresponding arbitrary incoming chaining-state word modulo 2^32.",
+        "output": "All eight 32-bit output chaining-state words."
+      },
+      "numerator_workload": {
+        "id": "sha256-r39-arbitrary-state-block-compression-v1",
+        "role": "N is the Boolean-gate numerator for one matching historical target-compression ledger unit. It does not replace the canonical complete-hash denominator D.",
+        "definition": "Apply SHA-256 compression rounds 0 through 38 to one arbitrary 512-bit message block and one arbitrary 256-bit incoming chaining state, using the standard schedule and constants, full feed-forward to that incoming state, and all 256 output bits. There is no complete-message padding, fixed message length, or fixed IV inside this compression workload.",
+        "input_bits": 768,
+        "gate_count": 67133,
+        "gate_basis": "One per two-input AND or XOR; complemented wires, constants, wiring, fanout and fixed bit permutations are free; exact local identities and dead output-cone gates are removed; no cross-expression common-subexpression elimination.",
+        "source_ledger_macro": "one selected-round SHA-256 target compression",
+        "multiplicity": "Charge once per source-ledger target_compression unit. A complete message uses one such unit for every padded block.",
+        "generator": {
+          "path": "scripts/reference_historical_target_gate_costs.py",
+          "sha256": "25fff3bc25004f8a10a0e3ccb9c7cd248b93f6f0a3bd62c4606b9eca59f4cfe2",
+          "verified_vector_seed": 20261120,
+          "verified_vector_count": 64
+        }
+      },
+      "normalization_denominator": {
+        "role": "D remains the selected collision-gates-v2 canonical complete-hash denominator.",
+        "workload_id": "sha256-32-byte-complete-hash-v1",
+        "target_id": "sha256-r39",
+        "gate_count": 59073
+      },
+      "authenticated_sources": {
+        "archive": {
+          "path": "reorg/historical-artifacts/sha256-r39-production-original-20261120-v1",
+          "case_count": 63,
+          "artifact_count": 189,
+          "archive_receipt_sha256": "f3624b50199c2d657e21c5d2f820a762dd8c697044f58bbe74ed15b09096cd26",
+          "artifact_index_sha256": "448dbe02f1ff03da2cea4aa1d7746b5ebaa10908a8ea4501ad88994a792aff4a"
+        },
+        "target_profile": {
+          "path": "pareto/target-profiles/sha256-r39-prefix-v1.json",
+          "sha256": "3dba3377925090b79a29ba320b369fce47be4aa5a2b26e94172b8b434695da49"
+        },
+        "source_cost_policy": {
+          "path": "cost-models/collision-frontier-v5.json",
+          "sha256": "c61fd9be95f5bc39e850e0506d5346299a72d52e45e02f7eab07ff8f5b26af29"
+        },
+        "source_operation_counter": {
+          "path": "scripts/reference_operation_costs.py",
+          "sha256": "bd49175d6dd92878e6d0f7d2c089498cc17c2c1faf27831a67cf968624c43d35"
+        },
+        "reference_compressor": {
+          "path": "verifier/hash_functions.py",
+          "sha256": "e6dd2fb841295968ed3f6a431c904ddace254ec35ea084251055376906e3f8d2"
+        }
+      },
+      "arithmetic": {
+        "symbols": {
+          "C": "2812 historical primitive word operations per selected-round target compression",
+          "N": "67133 gates per arbitrary-state, arbitrary-block SHA-256/r39 compression",
+          "D": "59073 gates per canonical 32-byte complete SHA-256/r39 hash",
+          "K": "6375 gates, the base conversion's maximum covered primitive cap"
+        },
+        "conservative_c": "For retained H + W/C <= 2^t, B/D <= max(N, K*C)/D * 2^t.",
+        "max_n_or_kc": 17926500,
+        "normalization_factor": 303.46351124879385,
+        "additive_time_log2": 8.245379245612657
+      },
+      "scientific_limitations": [
+        "The 67133-gate circuit is a deterministic organizer reference upper bound under the named basis, not a minimal-circuit claim.",
+        "The arbitrary-state and arbitrary-block workload deliberately prevents fixed-IV, fixed-padding, or fixed-message constant propagation; individual calls may admit tighter direct bounds.",
+        "The historical 2812 count reproduces the source model's data-path operation counter and exclusions; it is not a hardware cycle count or a Boolean gate count.",
+        "The complete collision target still uses standard IV, FIPS padding, feed-forward on every padded block, and all 256 digest bits. This extension maps only its accounting unit.",
+        "No SHA3-256 historical target conversion is defined by this artifact."
+      ]
+    }
+  },
+  "unsupported_families": {
+    "sha3-256": "No directly authenticated historical source-unit corpus and workload binding was established by the SHA-256/r39 archive; fail closed."
+  }
+}

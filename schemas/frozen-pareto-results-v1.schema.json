@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Layr-Labs/hash-smash-pareto/schemas/frozen-pareto-results-v1.schema.json",
+  "title": "HashSmash frozen Pareto results v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "state", "track", "records_release", "entries"],
+  "properties": {
+    "schema_version": {"const": "hashsmash-frozen-pareto-results-v1"},
+    "state": {"enum": ["draft", "frozen"]},
+    "track": {"type": "string", "minLength": 1, "maxLength": 32},
+    "records_release": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/release"}
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "sha256"],
+      "properties": {
+        "id": {"type": "integer", "minimum": 1},
+        "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result_id", "evaluation_id", "policy_version_id", "source_ref", "job_id", "commit_sha"],
+      "properties": {
+        "result_id": {"$ref": "#/$defs/uuid"},
+        "evaluation_id": {"$ref": "#/$defs/uuid"},
+        "policy_version_id": {"$ref": "#/$defs/uuid"},
+        "source_ref": {"type": "string", "minLength": 1, "maxLength": 1024},
+        "job_id": {"$ref": "#/$defs/uuid"},
+        "commit_sha": {"type": "string", "minLength": 1, "maxLength": 1024}
+      }
+    },
+    "validityEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result_id", "evaluation_id", "policy_version_id", "source_ref", "job_id", "commit_sha", "valid"],
+      "properties": {
+        "result_id": {"$ref": "#/$defs/uuid"},
+        "evaluation_id": {"$ref": "#/$defs/uuid"},
+        "policy_version_id": {"$ref": "#/$defs/uuid"},
+        "source_ref": {"type": "string", "minLength": 1, "maxLength": 1024},
+        "job_id": {"$ref": "#/$defs/uuid"},
+        "commit_sha": {"type": "string", "minLength": 1, "maxLength": 1024},
+        "valid": {"type": "boolean"}
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["benchmark_id", "submission_id", "candidate_key", "packet_id", "score", "validity"],
+      "properties": {
+        "benchmark_id": {"$ref": "#/$defs/uuid"},
+        "submission_id": {"$ref": "#/$defs/uuid"},
+        "candidate_key": {"type": "string", "pattern": "^(digest|archive):[0-9a-f]{64}$"},
+        "packet_id": {"$ref": "#/$defs/uuid"},
+        "score": {"$ref": "#/$defs/evidence"},
+        "validity": {"$ref": "#/$defs/validityEvidence"}
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "id", "tag", "manifest_asset"],
+      "properties": {
+        "repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+        "id": {"type": "integer", "minimum": 1},
+        "tag": {"type": "string", "minLength": 1, "maxLength": 255},
+        "manifest_asset": {"$ref": "#/$defs/asset"}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "method", "time_log2", "memory_log2_bytes", "score", "policy", "record_asset"],
+      "properties": {
+        "identity": {"$ref": "#/$defs/identity"},
+        "method": {"enum": ["direct_a", "hybrid_a_c", "conservative_c", "null"]},
+        "time_log2": {"type": ["number", "null"], "minimum": 0},
+        "memory_log2_bytes": {"type": "number", "minimum": 0},
+        "score": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "array",
+              "prefixItems": [
+                {"type": "integer", "minimum": 0},
+                {"type": "number", "minimum": 0}
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scoring_policy_id", "scoring_policy_sha256", "prompt_id", "prompt_sha256"],
+          "properties": {
+            "scoring_policy_id": {"type": "string", "minLength": 1},
+            "scoring_policy_sha256": {"$ref": "#/$defs/sha256"},
+            "prompt_id": {"type": "string", "minLength": 1},
+            "prompt_sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "record_asset": {"$ref": "#/$defs/asset"}
+      }
+    }
+  }
+}

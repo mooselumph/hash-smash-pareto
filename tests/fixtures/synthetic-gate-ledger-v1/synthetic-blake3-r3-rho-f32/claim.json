@@ -1,0 +1,34 @@
+{
+  "attack_class": "ordinary-collision",
+  "baseline_improved": "blake3-r3-nominal-v2",
+  "claim": {
+    "memory_log2_bytes": 11.0,
+    "nonuniform_advice_log2_bytes": 0,
+    "preprocessing_log2": 0,
+    "success_probability": 0.6,
+    "time_log2": 131.282754890606,
+    "time_unit": "canonical-complete-hash-equivalents"
+  },
+  "gate_ledger": "gate-ledger.json",
+  "heuristics": [
+    {
+      "evidence_ids": [
+        "proof:96-99"
+      ],
+      "extrapolation": "Standard random-function rho bound at LIMIT = 3 * 2^127.",
+      "id": "random-function",
+      "limitations": "Synthetic organizer test material; not a cryptanalytic contribution.",
+      "role": "score-critical",
+      "scope": "Only the success probability of the Floyd search; the accounting is exact.",
+      "statement": "F behaves as a uniformly random function on 256-bit words for the rho analysis."
+    }
+  ],
+  "lane": "exploratory",
+  "restrictions": [
+    "ORGANIZER SYNTHETIC TEST MATERIAL. Not a submission: never scored, never published to the board."
+  ],
+  "rounds": 3,
+  "schema_version": 4,
+  "submission_state": "ready",
+  "target_profile": "blake3-r3-prefix-v1"
+}

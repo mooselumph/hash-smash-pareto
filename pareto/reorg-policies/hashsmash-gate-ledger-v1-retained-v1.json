@@ -1,0 +1,163 @@
+{
+  "activated_scoring": {
+    "definitionSha256": "47e05e270cdef704c30b9bc547c9a93b09914b6a0954aac69625f826bb6364a3",
+    "id": "hashsmash-gate-tm-v2",
+    "memoryFormulaId": "mib-floor-log2-v1",
+    "objectives": [
+      {
+        "direction": "+",
+        "name": "rounds"
+      },
+      {
+        "direction": "-",
+        "name": "normalizedTimeMemoryLog2"
+      }
+    ],
+    "reorg_policy": "hashsmash-gate-ledger-v1-retained-v1",
+    "retained_result": "yukon-retained-result-v1",
+    "scoreMetric": "normalizedTimeMemoryLog2",
+    "sourceCostModelId": "collision-gates-v2",
+    "timeUnit": "canonical-complete-hash-equivalents"
+  },
+  "activation": "inactive",
+  "activation_manifest": "pareto/activation/benchmark.json",
+  "families": [
+    "sha256",
+    "sha3-256",
+    "blake3"
+  ],
+  "frozen_result_scoring": {
+    "operation_cap_policy": {
+      "id": "hashsmash-operation-gate-caps-v6",
+      "sha256": "09ea4697eee7a214a3d51e57450cc7378de795de2472f75f65a75398fbc4ce56"
+    },
+    "prompt": {
+      "id": "hashsmash-conservative-reorg-engine-v2",
+      "sha256": "fc750fae13590ebc84b748dfef01ea1b04a6f1a9ed3a0837e52cda657a46414d"
+    },
+    "scoring_policy": {
+      "id": "hashsmash-offline-ledger-basis-v1",
+      "sha256": "b47cd54902fbec00940f9814af6bd31a980a60862d797f1bcdbacb517ddd82ef"
+    }
+  },
+  "live_scoring": {
+    "claim_schema": {
+      "path": "pareto/schemas/claim-gate-ledger-v1.json",
+      "schema_version": 4,
+      "sha256": "4a02ca6f4be435ba121be939e2007eb987b9d78247db1f8e8a402378c175b390"
+    },
+    "engine": {
+      "path": "scripts/gate_ledger_engine.py",
+      "sha256": "baa6b42979a99a03daa0c3bb9c9e9913622e5f775959d6b56bcf5cbc8c5d3916"
+    },
+    "engine_primitives": {
+      "commit": "d23bcbe8ded5170083edeeedba22c220bf6c3307",
+      "path": "scripts/conservative_reorg_engine.py",
+      "sha256": "f52ca9da1f29a9c5c3e973ecd5338063ba1c3d1c97d0087ae24f2c64364be7fb"
+    },
+    "judge": {
+      "adapters": {
+        "bedrock_adapter": {
+          "path": "judge/bedrock_adapter.py",
+          "sha256": "29e1b9a7146800b4b90be51cdec0e13c4d37b121a0e75fea8e7e5355915cb3a0"
+        },
+        "openai_adapter": {
+          "path": "judge/openai_adapter.py",
+          "sha256": "e16780addce55c082148459b0bf60df9011318b020335a86609c9a93bed70a65"
+        },
+        "provider_adapter": {
+          "path": "judge/provider_adapter.py",
+          "sha256": "8f34851017e9b34d248dbd82b0410b0c21206915e43279220908c221ecda1cb1"
+        }
+      },
+      "api": "responses",
+      "max_attempts": 1,
+      "max_output_tokens": 32768,
+      "module": {
+        "path": "judge/gate_ledger_review.py",
+        "sha256": "1e015763c0a2a4109fafb7675f43166897c33c4f9781b40549468025d8558156"
+      },
+      "output_contract": {
+        "path": "judge/prompts/bedrock-sol-json-v1.md",
+        "sha256": "4e717cae50379e212c575f01866b0bb260f7f8ba4448b6b9853fb75412515329"
+      },
+      "prompt": {
+        "id": "gate-ledger-verify-v3",
+        "path": "judge/prompts/gate-ledger-verify-v3.md",
+        "sha256": "b180302350cdc44fff641f29e664b44edf211d0fabd4f289a859e54f3ccb76ac"
+      },
+      "provider_variable": "HASHSMASH_JUDGE_PROVIDER",
+      "providers": {
+        "bedrock": {
+          "credential_secret": "AWS_BEARER_TOKEN_BEDROCK",
+          "model": "us.openai.gpt-5.6-sol",
+          "provider": "amazon-bedrock",
+          "region": "us-east-1"
+        },
+        "openai": {
+          "credential_secret": "OPENAI_API_KEY",
+          "endpoint": "https://api.openai.com/v1/responses",
+          "model": "gpt-5.6-sol",
+          "model_variable": "HASHSMASH_OPENAI_MODEL",
+          "provider": "openai"
+        }
+      },
+      "reasoning_effort": "high",
+      "review_schema": {
+        "id": "review-gate-ledger-verify-v2",
+        "path": "schemas/review-gate-ledger-verify-v2.schema.json",
+        "sha256": "8354a37176e689b5c237f686e81ca25c4775115c976075da02470f54d5b734da"
+      },
+      "stage": "lane_gate_ledger_verify_v3",
+      "strategy": {
+        "id": "cost-skeptic-v1",
+        "path": "judge/strategies/cost-skeptic-v1.md",
+        "sha256": "76951af2f1c7d84d51df81965ad23360f8ef7d36eb77248fc776d7f40cb9099a"
+      },
+      "timeout_seconds": 1800
+    },
+    "ledger_schema": {
+      "id": "hashsmash-gate-ledger-v2",
+      "path": "schemas/hashsmash-gate-ledger-v2.schema.json",
+      "sha256": "ae93636cd718a6c82497448c54f38bb656412d96a7bbc703b9adf4fd1b83b811"
+    },
+    "operation_cap_policy": {
+      "id": "hashsmash-operation-gate-caps-v7",
+      "path": "scoring-policies/hashsmash-operation-gate-caps-v7.json",
+      "sha256": "ea65fba1370dc2190d5f1ed5f7687bce00ca31f6aec9fcb734b670f4ddd2bc4a"
+    },
+    "scoring_policy": {
+      "id": "hashsmash-gate-ledger-scoring-v2",
+      "path": "scoring-policies/hashsmash-gate-ledger-scoring-v2.json",
+      "sha256": "12bae370a6558948b2f1169ef49ea59bcfc66d9b237d54773e67ce95110ddf7d"
+    },
+    "validity_rubrics": {
+      "common": {
+        "id": "paired-common-v2",
+        "path": "judge/prompts/paired-common-v2.md",
+        "sha256": "80fe4e5e5a5401220f615b8cf88048e9dcd4f0aa76e9e7976c513946dac3c1c5"
+      },
+      "lane_cost": {
+        "id": "lane-cost-v2",
+        "path": "judge/prompts/lane-cost-v2.md",
+        "sha256": "d48ae61d7b6c6fca0647900eff92e403cfa077d56230b673045158078d15c991"
+      }
+    }
+  },
+  "policy_id": "hashsmash-gate-ledger-v1-retained-v1",
+  "records": {
+    "result_files": {
+      "blake3": "frozen-results/blake3.json",
+      "sha256": "frozen-results/sha256.json",
+      "sha3-256": "frozen-results/sha3-256.json"
+    },
+    "token_secret": "HASHSMASH_RECORDS_READ_TOKEN"
+  },
+  "routing": {
+    "descriptor_bearing": "frozen-result lookup (scripts/frozen_pareto_results_v2.py); no candidate, provider or participant work",
+    "descriptor_less": "live gate-ledger path: intake engine, unchanged paired validity review, accounting verification, engine score",
+    "inactive": "manifest without the activated envelope: previous live path, unchanged"
+  },
+  "schema_version": "hashsmash-pareto-reorg-policy-v2",
+  "supersedes": "hashsmash-gate-cap-v8-retained-v1"
+}

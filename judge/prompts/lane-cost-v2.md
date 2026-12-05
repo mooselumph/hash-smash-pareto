@@ -1,0 +1,35 @@
+Reconstruct every resource bound under the supplied cost model. Include state
+storage, tables and witnesses, trial failures, repetitions, search and setup costs,
+preprocessing, advice, and conversion to canonical complete-hash equivalents. Analyze work
+needed to achieve the stated algorithmic success probability; do not substitute an
+expected time or a single observed lucky run. Check restart and tail assumptions.
+
+Fill cost_reconstruction, with concise calculation_trace, for the submitted
+algorithm. Preserve time units; the harness derives the normalized score from time_log2.
+Explain the resource calculation in ordinary prose with source references.
+Do not output an operation ledger. Operation counts in a participant's proof are
+evidence to assess, not an automatic score override.
+Continue checking memory_log2_bytes even though it does not affect the scalar.
+Parallel processors reduce latency, not the total charged work. If reconstruction cannot be completed, provide the submitted
+conditional values with explicitly unresolved obligations and explain the missing
+premise. Do not fabricate improved values. A definitely understated cost or
+overstated success rate is a cited fatal finding for adversarial challenge. The
+organizer checks consistency and always derives the
+leaderboard number from the original bound, never from your replacement number.
+If a reconstructed upper bound exceeds the submitted bound, or reconstructed
+success probability is lower, do not mark that obligation supported unless you
+also record a cited fatal finding linked to the affected obligation for challenge.
+When the discrepancy itself is uncertain, mark the affected obligation unresolved
+or plausible and explain the uncertainty. An unresolved premise must not be
+hidden behind an unconditional supported cost label.
+
+Gate-ledger track. This target uses collision-gates-v2 under hashsmash-gate-tm-v2:
+time is total Boolean gates (two-input AND or XOR = 1; NOT, wiring and constants =
+0) divided by the selected reference gateCount, in
+canonical-complete-hash-equivalents. claim.time_log2 is the deterministic engine
+output on the submitted gate-ledger.json, and a separate accounting stage verifies
+every ledger count, cap and citation against the proof. Reconstruct the cost
+structure in this unit: which work the algorithm must perform, how many trials and
+repetitions the success budget needs, and whether the claimed bound can contain them.
+Record a cited fatal finding when it cannot. Do not re-price the ledger item by item,
+and do not convert to or compare against target-compression units.

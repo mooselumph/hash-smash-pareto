@@ -1,0 +1,75 @@
+{
+  "id": "collision-gates-v2-historical-numerator-workloads-v1",
+  "version": 1,
+  "base_cost_model_id": "collision-gates-v2",
+  "base_cost_model_sha256": "3bfaf453151189d9d3d5c5d925417cdd9d4ddd9ca5b41283a12cf29260595f2d",
+  "role": "Additive organizer-owned historical source-unit numerators. This file does not change the frozen collision-gates-v2 denominator table or paid artifacts.",
+  "gate_basis": "One per two-input AND or XOR; complemented wires, constants, wiring, fanout and fixed bit permutations are free; exact local identities and dead output-cone gates are removed; no cross-expression common-subexpression elimination.",
+  "workload_templates": {
+    "sha256": {
+      "input_bits": 768,
+      "definition": "One selected-prefix SHA-256 compression on an arbitrary 256-bit incoming chaining state and arbitrary 512-bit message block, with the standard schedule and constants, full feed-forward, and all 256 output bits."
+    },
+    "sha3-256": {
+      "input_bits": 1600,
+      "definition": "One selected-prefix Keccak-f[1600] permutation on an arbitrary 1600-bit state, with theta, rho, pi, chi and iota at original round indices and all 1600 output bits. No sponge initialization, absorption, suffix, padding or squeeze specialization is present."
+    },
+    "blake3": {
+      "input_bits": 512,
+      "definition": "The existing collision-gates-v2 arbitrary 64-byte, one-block, single-chunk unkeyed BLAKE3 complete root workload through the first 256 output bits."
+    }
+  },
+  "generator": {
+    "path": "scripts/reference_historical_target_gate_costs_v2.py",
+    "sha256": "4c6466af600a01a8d51573019b42750c9ea4d5f6cf7f70b968bcab8dcd030ede",
+    "verified_vector_seed": 20261124,
+    "verified_vectors_per_target": 4
+  },
+  "gate_counts": {
+    "blake3-r3": 24004,
+    "sha256-r39": 67133,
+    "sha256-r40": 69058,
+    "sha256-r41": 70987,
+    "sha256-r42": 72913,
+    "sha256-r43": 74831,
+    "sha256-r44": 76759,
+    "sha256-r45": 78685,
+    "sha256-r46": 80606,
+    "sha256-r47": 82533,
+    "sha256-r48": 84448,
+    "sha256-r49": 86371,
+    "sha256-r50": 88292,
+    "sha256-r51": 90216,
+    "sha256-r52": 92145,
+    "sha256-r53": 94072,
+    "sha256-r54": 95998,
+    "sha256-r55": 97929,
+    "sha256-r56": 99861,
+    "sha256-r57": 101789,
+    "sha256-r58": 103720,
+    "sha256-r59": 105639,
+    "sha256-r60": 107555,
+    "sha256-r61": 109487,
+    "sha256-r62": 111414,
+    "sha256-r63": 113349,
+    "sha256-r64": 115276,
+    "sha3-256-r7": 44800,
+    "sha3-256-r8": 51200,
+    "sha3-256-r9": 57600,
+    "sha3-256-r10": 64000,
+    "sha3-256-r11": 70400,
+    "sha3-256-r12": 76800,
+    "sha3-256-r13": 83200,
+    "sha3-256-r14": 89600,
+    "sha3-256-r15": 96000,
+    "sha3-256-r16": 102400,
+    "sha3-256-r17": 108800,
+    "sha3-256-r18": 115200,
+    "sha3-256-r19": 121600,
+    "sha3-256-r20": 128000,
+    "sha3-256-r21": 134400,
+    "sha3-256-r22": 140800,
+    "sha3-256-r23": 147200,
+    "sha3-256-r24": 153600
+  }
+}

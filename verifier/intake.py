@@ -20,6 +20,9 @@ from .constants import (
     SCHEMA_VERSION,
 )
 from .errors import VerificationError
+
+GATE_LEDGER_PATH = "gate-ledger.json"
+MAX_GATE_LEDGER_BYTES = 256 * 1024
 from .io import (
     atomic_write_bytes,
     atomic_write_json,
@@ -138,6 +141,8 @@ def _file_limit(relative: str) -> int:
         return MAX_PROOF_BYTES
     if relative == MANIFEST_PATH:
         return MAX_MANIFEST_BYTES
+    if relative == GATE_LEDGER_PATH:
+        return MAX_GATE_LEDGER_BYTES
     return MAX_CERTIFICATE_FILE_BYTES
 
 
@@ -182,6 +187,11 @@ def validate_candidate(candidate_root: str | os.PathLike[str], output_dir: str |
             declared_certificate_files.add(certificate["message_b"])
 
     allowed = {CLAIM_PATH, PROOF_PATH}
+    gate_ledger_path = claim.get("gate_ledger")
+    if gate_ledger_path is not None:
+        if gate_ledger_path not in contents:
+            raise VerificationError(f"{gate_ledger_path}: declared by {CLAIM_PATH} but missing")
+        allowed.add(gate_ledger_path)
     if manifest_present:
         allowed.add(MANIFEST_PATH)
     allowed.update(declared_certificate_files)
@@ -252,6 +262,12 @@ def validate_candidate(candidate_root: str | os.PathLike[str], output_dir: str |
     report["submission_state"] = claim["submission_state"]
     report["lane"] = track.lane
     report["experiment_manifest"] = experiment_manifest
+    if gate_ledger_path is not None:
+        report["gate_ledger"] = {
+            "path": gate_ledger_path,
+            "sha256": sha256_bytes(contents[gate_ledger_path]),
+            "size_bytes": len(contents[gate_ledger_path]),
+        }
 
     if output_dir is not None:
         destination = Path(output_dir)
