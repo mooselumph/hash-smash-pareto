@@ -22,7 +22,7 @@ from verifier.io import atomic_write_json, load_json_bytes
 from experiments import DEFAULT_DOCKER_IMAGE, ExperimentError, ExperimentSetupError
 
 
-def select_track(family, gate_ledger=False):
+def select_track(family, gate_ledger=False, *, addressed_memory=False):
     candidate = ROOT / 'pareto/candidates' / family
     files = _scan_candidate(candidate)
     if 'claim.json' not in files:
@@ -31,7 +31,12 @@ def select_track(family, gate_ledger=False):
     if not isinstance(claim, dict):
         raise VerificationError('claim must be an object')
     rounds = claim.get('rounds')
-    return switch.track_for(family, rounds) if gate_ledger else track_for(family, rounds)
+    base = track_for(family, rounds)
+    if gate_ledger and (not addressed_memory or claim != base.draft_claim()):
+        return switch.track_for(family, rounds, addressed_memory=addressed_memory)
+    # The source keeps the pristine legacy organizer draft. It can only emit a
+    # null result, and the candidate helper upgrades it when preparing a new draft.
+    return base
 
 
 def context(family):
@@ -44,7 +49,9 @@ def context(family):
     supported = [evaluation_policies(family)]
     if family in switch.FAMILIES:
         # The activated manifest: frozen reorg lookup plus live gate-ledger scoring.
-        supported.append(switch.active_evaluation_policies(family))
+        supported.extend((switch.active_evaluation_policies(family), switch.addressed_evaluation_policies(family)))
+    if switch.uses_addressed_memory(family, value) and 'retained_result' in value:
+        raise ValueError('addressed-memory scoring requires a live verifier evaluation')
     if value.get('policies') not in supported:
         raise ValueError('this pinned HashSmash judge does not support the requested policy versions')
     # Yukon transports objectives inside our scoring-policy envelope.
@@ -67,10 +74,12 @@ def run(command, family):
     gate = work / 'pareto-outcome.json'
     output = root / 'scores' / f'{family}.json'
     evaluation = context(family)  # Malformed platform settings are infrastructure errors, not judgments.
-    gated = switch.is_active(family, evaluation)  # Live gate-ledger job under the activated manifest.
+    addressed_memory = switch.uses_addressed_memory(family, evaluation)
+    gated = addressed_memory or switch.is_active(family, evaluation)
     if gated and 'retained_result' in evaluation:
         raise ValueError('descriptor-bearing evaluation must use the frozen lookup all-mode')
     scoring_only = bool(gated and evaluation['fields'] == {'scores': True, 'validity': False})
+    price_ledger = gated and (not addressed_memory or evaluation['fields']['scores'])
     admission = evaluation.get('admission') if evaluation else None
     if admission is not None:
         accepted = validate_admission(family, admission)
@@ -80,7 +89,7 @@ def run(command, family):
         gate.unlink(missing_ok=True)
         output.unlink(missing_ok=True)
         try:
-            track = select_track(family, gated)
+            track = select_track(family, gated, addressed_memory=addressed_memory)
             if accepted is not None and track.rounds not in accepted:
                 atomic_write_json(gate, invalid(f'Round count {track.rounds} was not accepted when this submission was queued'))
                 return 0
@@ -91,7 +100,7 @@ def run(command, family):
                 if manifest and any(x['kind'] == 'python-message-pairs-v1' for x in manifest['experiments']):
                     subprocess.run(['docker', 'pull', '--platform', 'linux/amd64', DEFAULT_DOCKER_IMAGE], check=True)
             status = original.run_intake(paths)
-            if not status and gated:
+            if not status and price_ledger:
                 try:
                     gate_ledger.intake_check(paths)
                 except VerificationError as error:
@@ -110,12 +119,12 @@ def run(command, family):
     if command == 'judge':
         if outcome.get('valid') is False:
             return 0
-        paths = original.RunPaths.for_track(select_track(family, gated))
+        paths = original.RunPaths.for_track(select_track(family, gated, addressed_memory=addressed_memory))
         if scoring_only:
             return 0  # Validity is unchanged; only the accounting stage runs.
         if gated:
-            # Activated only: the cost lane reviews schema-4 claims in collision-gates-v2 units.
-            with rubric_overrides(switch.VALIDITY_RUBRICS):
+            rubrics = switch.ADDRESSED_VALIDITY_RUBRICS if addressed_memory else switch.VALIDITY_RUBRICS
+            with rubric_overrides(rubrics):
                 status = original.run_judge(paths)
         else:
             status = original.run_judge(paths)
@@ -127,9 +136,9 @@ def run(command, family):
             atomic_write_json(gate, invalid(f"Original HashSmash judge: {aggregate['status']}"))
         return 0
     if command == 'accounting':
-        if not gated or outcome.get('valid') is False:
+        if not price_ledger or outcome.get('valid') is False:
             return 0
-        paths = original.RunPaths.for_track(select_track(family, gated))
+        paths = original.RunPaths.for_track(select_track(family, gated, addressed_memory=addressed_memory))
         dossier = gate_ledger.run_accounting(paths)
         if dossier is None:
             return 3
@@ -138,7 +147,7 @@ def run(command, family):
             atomic_write_json(gate, invalid(gate_ledger.review.rejection_reason(dossier['review'])))
         return 0
     if command == 'score' and gated:
-        return gated_score(family, evaluation, outcome, output, scoring_only)
+        return gated_score(family, evaluation, outcome, output, scoring_only, addressed_memory=addressed_memory)
     if command == 'score':
         if outcome.get('valid') is False:
             result = outcome
@@ -160,29 +169,35 @@ def run(command, family):
     raise ValueError('unknown pipeline phase')
 
 
-def gated_score(family, evaluation, outcome, output, scoring_only):
-    """Engine score on an accepted ledger, in collision-gates-v2 units (activated manifest only)."""
+def gated_score(family, evaluation, outcome, output, scoring_only, *, addressed_memory=False):
+    """Engine score on an accepted ledger under the selected verifier."""
     if outcome.get('valid') is False:
         result = {'scores': None, 'reason': outcome['reason']} if scoring_only else outcome
     else:
-        paths = original.RunPaths.for_track(select_track(family, True))
+        paths = original.RunPaths.for_track(select_track(family, True, addressed_memory=addressed_memory))
         metrics = {}
         if not scoring_only:
             original.run_score(paths)  # Binds the unchanged validity aggregate.
             validity = load_json_bytes(paths.score.read_bytes(), str(paths.score))
             metrics = validity['metrics']
-        metrics.update(gate_ledger.score_metrics(paths))
-        if not scoring_only and metrics['timeLog2'] != float(validity['score']):
-            raise VerificationError('validity score and gate-ledger engine disagree')
-        scores = [paths.track.rounds, switch.normalized_score(metrics)] if evaluation['fields']['scores'] else None
+        if not addressed_memory or evaluation['fields']['scores']:
+            metrics.update(gate_ledger.score_metrics(paths))
+            if not scoring_only and metrics['timeLog2'] != float(validity['score']):
+                raise VerificationError('validity score and gate-ledger engine disagree')
+        else:
+            for field in ('timeLog2', 'memoryLog2Bytes', 'preprocessingLog2', 'nonuniformAdviceLog2Bytes'):
+                metrics.pop(field, None)
+        scores = ([paths.track.rounds, switch.normalized_score(metrics, addressed_memory=addressed_memory)]
+                  if evaluation['fields']['scores'] else None)
         result = {'scores': scores, 'metrics': metrics}
         if not scoring_only:
             result['valid'] = True
     result.setdefault('metrics', {}).update(paretoAdapter='hashsmash-pareto-v1', familyId=family,
         supportedRoundCounts=list(range(FAMILIES[family][1], FAMILIES[family][2]+1)),
-        **switch.gate_scoring_metadata())
-    if not scoring_only:
-        result['metrics'].update(costModelId=switch.GATE_MODEL_ID, timeUnit=gate_ledger.engine.TIME_UNIT)
+        **switch.gate_scoring_metadata(addressed_memory=addressed_memory))
+    if not scoring_only or addressed_memory:
+        model_id = switch.ADDRESSED_MODEL_ID if addressed_memory else switch.GATE_MODEL_ID
+        result['metrics'].update(costModelId=model_id, timeUnit=gate_ledger.engine.TIME_UNIT)
     atomic_write_json(output, result)
     return 0
 

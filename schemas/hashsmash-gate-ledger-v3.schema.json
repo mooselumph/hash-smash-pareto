@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hashsmash-gate-ledger-v3.schema.json",
+  "title": "HashSmash submitter gate ledger v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "target_id", "memory_log2_bytes", "categories", "target_compressions", "direct_gate_components", "totals"],
+  "properties": {
+    "schema_version": {"const": "hashsmash-gate-ledger-v3"},
+    "target_id": {"$ref": "hashsmash-gate-ledger-v2.schema.json#/properties/target_id"},
+    "memory_log2_bytes": {"$ref": "hashsmash-gate-ledger-v2.schema.json#/properties/memory_log2_bytes"},
+    "categories": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "count", "count_basis", "cap", "citations"],
+        "properties": {
+          "id": {"$ref": "hashsmash-gate-ledger-v2.schema.json#/$defs/id"},
+          "description": {"$ref": "hashsmash-gate-ledger-v2.schema.json#/properties/categories/items/properties/description"},
+          "count": {"$ref": "hashsmash-gate-ledger-v2.schema.json#/$defs/expression"},
+          "count_basis": {"$ref": "hashsmash-gate-ledger-v2.schema.json#/properties/categories/items/properties/count_basis"},
+          "cap": {"$ref": "#/$defs/cap"},
+          "citations": {"$ref": "hashsmash-gate-ledger-v2.schema.json#/$defs/citations"}
+        }
+      }
+    },
+    "target_compressions": {"$ref": "hashsmash-gate-ledger-v2.schema.json#/properties/target_compressions"},
+    "direct_gate_components": {"$ref": "hashsmash-gate-ledger-v2.schema.json#/properties/direct_gate_components"},
+    "totals": {"$ref": "hashsmash-gate-ledger-v2.schema.json#/properties/totals"}
+  },
+  "$defs": {
+    "cap": {
+      "oneOf": [
+        {
+          "$ref": "hashsmash-gate-ledger-v2.schema.json#/$defs/cap",
+          "not": {
+            "anyOf": [
+              {"properties": {"table": {"const": "pointer_dereference_caps_by_width"}}},
+              {"properties": {"table": {"const": "old_word_ram_primitive_caps"}, "name": {"enum": ["one-word-load256", "one-word-store256"]}}}
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["table", "name", "width", "address_bits"],
+          "properties": {
+            "table": {"const": "addressed_memory_caps"},
+            "name": {"enum": ["read", "write", "load_unsigned", "load_signed", "store", "memory_copy", "memory_fill"]},
+            "width": {"type": ["integer", "null"]},
+            "address_bits": {"type": "integer", "minimum": 0, "maximum": 256},
+            "max_bytes": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"name": {"enum": ["memory_copy", "memory_fill"]}}},
+              "then": {"required": ["max_bytes"], "properties": {"width": {"type": "null"}}},
+              "else": {"not": {"required": ["max_bytes"]}}
+            },
+            {
+              "if": {"properties": {"name": {"enum": ["read", "write"]}}},
+              "then": {"properties": {"width": {"type": "integer", "minimum": 1, "maximum": 256}}}
+            },
+            {
+              "if": {"properties": {"name": {"enum": ["load_unsigned", "load_signed", "store"]}}},
+              "then": {"properties": {"width": {"enum": [8, 16, 32, 64]}}}
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

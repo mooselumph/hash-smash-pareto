@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 STAGE = "lane_gate_ledger_verify_v3"
 PROMPT_ID = "gate-ledger-verify-v3"
 PROMPT_PATH = ROOT / "judge/prompts/gate-ledger-verify-v3.md"
+ADDRESSED_PROMPT_PATH = ROOT / "judge/prompts/gate-ledger-verify-v4.md"
+ADDRESSED_GATES_PATH = ROOT / "cost-models/collision-gates-v3.json"
 SCHEMA_PATH = ROOT / "schemas/review-gate-ledger-verify-v2.schema.json"
 EVIDENCE_VERSION = "hashsmash-gate-ledger-verify-evidence-v2"
 DOSSIER_VERSION = "hashsmash-gate-ledger-verify-dossier-v2"
@@ -67,12 +69,17 @@ def _wire_schema() -> dict[str, Any]:
     return schema
 
 
-def system_prompt(strategy: str = STRATEGY) -> str:
+def system_prompt(strategy: str = STRATEGY, *, addressed_memory: bool = False) -> str:
+    prompt = ADDRESSED_PROMPT_PATH if addressed_memory else PROMPT_PATH
     return (load_strategy_prompt(strategy)
             + "\n\nACCOUNTING VERIFICATION PROCEDURE\n"
-            + PROMPT_PATH.read_text(encoding="utf-8").strip()
+            + prompt.read_text(encoding="utf-8").strip()
             + "\n\n" + SOL_OUTPUT_CONTRACT.read_text(encoding="utf-8").strip()
             + "\n\n" + json.dumps(_wire_schema(), ensure_ascii=True, sort_keys=True))
+
+
+def _uses_addressed_memory(engine_result: Mapping[str, Any]) -> bool:
+    return "addressed_memory_costs_sha256" in engine_result.get("identities", {})
 
 
 def accounting_policy(engine_result: Mapping[str, Any]) -> dict[str, Any]:
@@ -82,6 +89,20 @@ def accounting_policy(engine_result: Mapping[str, Any]) -> dict[str, Any]:
         caps.pop(key, None)
     legacy = json.loads(GATES_PATH.read_text(encoding="utf-8"))["legacy_conversions"][LEGACY_CONVERSION_ID]
     primitives = {item["id"]: item["gate_cap"] for item in legacy["covered_primitives"]}
+    if _uses_addressed_memory(engine_result):
+        for name in ("one-word-load256", "one-word-store256"):
+            del primitives[name]
+        cap_tables = {key: caps[key] for key in
+                      ("integer_caps_by_width", "full_product_caps", "hash_caps", "floating_point_caps")}
+        cap_tables["addressed_memory_caps"] = json.loads(ADDRESSED_GATES_PATH.read_text())["addressed_memory"]
+        cap_tables["old_word_ram_primitive_caps"] = primitives
+        cap_tables["neutral_caps"] = {"K": legacy["gate_cap_per_covered_primitive"]}
+    else:
+        cap_tables = {
+            "old_word_ram_primitive_caps": primitives,
+            "neutral_caps": {"K": legacy["gate_cap_per_covered_primitive"]},
+            "operation_gate_caps_v7": caps,
+        }
     return {
         "formula": "B = N*H + sum_i(cap_i*W_i) + sum(direct gate components); time_log2 = ceil_12(log2(B/D))",
         "target": {
@@ -90,11 +111,7 @@ def accounting_policy(engine_result: Mapping[str, Any]) -> dict[str, Any]:
             "denominator_gate_count_D": engine_result["denominator_gate_count"],
             "time_unit": engine_result["time_unit"],
         },
-        "cap_tables": {
-            "old_word_ram_primitive_caps": primitives,
-            "neutral_caps": {"K": legacy["gate_cap_per_covered_primitive"]},
-            "operation_gate_caps_v7": caps,
-        },
+        "cap_tables": cap_tables,
     }
 
 
@@ -124,7 +141,8 @@ def _responses_body(config, evidence: Mapping[str, Any]) -> bytes:
     """One Responses request: identical instructions, evidence and contract for every provider."""
     body: dict[str, Any] = {
         "model": config.model,
-        "instructions": system_prompt(config.strategy),
+        "instructions": system_prompt(config.strategy,
+                                      addressed_memory=_uses_addressed_memory(evidence["engine_result"])),
         "input": [{"role": "user", "content": user_message(evidence)}],
         "max_output_tokens": config.max_tokens,
         "store": False,

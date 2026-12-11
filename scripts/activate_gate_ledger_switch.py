@@ -57,6 +57,12 @@ def activated(manifest: dict) -> dict:
     return result
 
 
+def is_addressed_manifest(manifest: dict) -> bool:
+    policies = {track["name"]: track.get("paretoPolicies") for track in manifest["tracks"]}
+    return all(policies.get(family) == gate_ledger.addressed_evaluation_policies(family)
+               for family in gate_ledger.FAMILIES)
+
+
 def expected() -> str:
     return render(activated(json.loads(MANIFEST.read_text())))
 
@@ -73,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
             print("pareto/activation/benchmark.json is stale", file=sys.stderr)
             return 1
         return 0
+    if is_addressed_manifest(json.loads(MANIFEST.read_text())):
+        raise SystemExit("the v2 activation command cannot modify a v3 verifier manifest")
     if args.command == "apply":
         text = expected()
         if ACTIVATED.read_text() != text:

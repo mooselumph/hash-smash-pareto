@@ -190,7 +190,7 @@ jobs:
   accounting:
     name: Gate-ledger accounting verification
     needs: [classify, judge]
-    # Only the activated gate-ledger envelope runs this job or receives the Bedrock token.
+    # Only a gate-ledger scoring evaluation runs this job or receives the Bedrock token.
     if: needs.classify.outputs.gate_ledger == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 40

@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from experiments import judge_view
-from judge.lanes import INITIAL_STAGES, OBLIGATIONS, POLICY_ID
+from judge.lanes import INITIAL_STAGES, OBLIGATIONS, POLICY_ID, rubric_overrides
 from judge.paired_review import evidence_binding
 from judge.prompts import load_system_prompt
 from judge.provider_adapter import _schema_for_stage
@@ -88,6 +88,7 @@ def active_track(track_id: str):
 
 def active_family(family: str):
     """Bind a configurable-round candidate to its exact family manifest entry."""
+    from pareto import gate_ledger as switch
     from pareto.targets import FAMILIES
     from scripts.pareto_pipeline import select_track
 
@@ -100,7 +101,9 @@ def active_family(family: str):
     matches = [entry for entry in manifest["tracks"] if entry["name"] == family]
     if len(matches) != 1 or matches[0].get("mode") != "pareto":
         raise VerificationError("select one configured Pareto family from benchmark.json")
-    track = select_track(family)
+    evaluation = {'policies': matches[0].get('paretoPolicies')}
+    addressed = switch.uses_addressed_memory(family, evaluation)
+    track = select_track(family, addressed or switch.is_active(family, evaluation), addressed_memory=addressed)
     if matches[0]["editablePaths"] != [track.candidate.relative_to(challenge_root).as_posix()]:
         raise VerificationError("manifest candidate path differs from the organizer family registry")
     return track
@@ -215,14 +218,19 @@ def build_packet(track, *, candidate: Path | None = None, experiment_report: Pat
         (ROOT / "judge/committees/paired-roles-v1.json").read_bytes(), "organizer committee",
     )
     roles = {}
-    for stage in INITIAL_STAGES:
-        strategy = committee["roles"][stage]["strategy"]
-        roles[stage] = {
-            "strategy": strategy,
-            "obligation_ids": list(OBLIGATIONS[stage]),
-            "system_prompt": load_system_prompt(stage, strategy),
-            "output_schema": _schema_for_stage(stage),
-        }
+    rubrics = {}
+    if getattr(track, "gate_ledger", False):
+        from pareto import gate_ledger as switch
+        rubrics = switch.ADDRESSED_VALIDITY_RUBRICS if track.addressed_memory else switch.VALIDITY_RUBRICS
+    with rubric_overrides(rubrics):
+        for stage in INITIAL_STAGES:
+            strategy = committee["roles"][stage]["strategy"]
+            roles[stage] = {
+                "strategy": strategy,
+                "obligation_ids": list(OBLIGATIONS[stage]),
+                "system_prompt": load_system_prompt(stage, strategy),
+                "output_schema": _schema_for_stage(stage),
+            }
     _same_package(intake, validate_candidate(candidate, track=track))
     binding = evidence_binding(evidence)
     return {

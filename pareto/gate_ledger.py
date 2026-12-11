@@ -23,9 +23,11 @@ from collections.abc import Mapping
 from pathlib import Path
 import re
 
+from judge.lanes import ADDRESSED_MEMORY_RUBRICS as ADDRESSED_VALIDITY_RUBRICS
 from pareto import targets
 from pareto.scoring import RETAINED_RESULT_VERSION, SCORE_METRIC, objectives
 from pareto.targets import FamilyTrack
+from scripts import gate_ledger_engine as engine
 from verifier.errors import VerificationError
 from verifier.frontier_tracks import LaneTrack
 from verifier.io import canonical_json_bytes, load_json_bytes, sha256_bytes
@@ -39,6 +41,10 @@ GATE_POLICY_SHA256 = "47e05e270cdef704c30b9bc547c9a93b09914b6a0954aac69625f826bb
 GATE_POLICY_PATH = ROOT / "scoring-policies" / f"{GATE_POLICY_ID}.json"
 GATE_MODEL_ID = "collision-gates-v2"
 GATE_MODEL_PATH = ROOT / "cost-models" / f"{GATE_MODEL_ID}.json"
+ADDRESSED_POLICY_ID = "hashsmash-gate-tm-v3"
+ADDRESSED_MODEL_ID = "collision-gates-v3"
+ADDRESSED_POLICY_PATH = ROOT / "scoring-policies" / f"{ADDRESSED_POLICY_ID}.json"
+ADDRESSED_LEDGER_POLICY = ROOT / "scoring-policies/hashsmash-gate-ledger-scoring-v3.json"
 # The paired validity panel reviews schema-4 claims in collision-gates-v2 units.
 VALIDITY_RUBRICS = {"common": "paired-common-v2.md", "lane_cost": "lane-cost-v2.md"}
 
@@ -70,7 +76,7 @@ def verify_pins():
             raise VerificationError(f"gate-ledger evaluator switch pin mismatch: {row['path']}")
 
 
-def validate_gate_policy(policy):
+def validate_gate_policy(policy, *, addressed_memory=False):
     fields_ = {
         "id", "version", "formula", "memoryFormulaId", "sourceCostModelId",
         "timeUnit", "memoryUnitBytes", "minimumMemoryUnits",
@@ -80,14 +86,16 @@ def validate_gate_policy(policy):
     if (not isinstance(policy["id"], str)
             or re.fullmatch(r"[a-z][a-z0-9-]{0,95}", policy["id"]) is None):
         raise VerificationError("gate policy id must be a lowercase identifier")
-    if type(policy["version"]) is not int or policy["version"] != 2:
+    version = 3 if addressed_memory else 2
+    if type(policy["version"]) is not int or policy["version"] != version:
         raise VerificationError("unsupported gate policy version")
     if policy["formula"] != "timeLog2 + log2(memoryUnits)":
         raise VerificationError("unsupported gate policy formula")
     if policy["memoryFormulaId"] != "mib-floor-log2-v1":
         raise VerificationError("unsupported gate policy memory formula")
-    if policy["sourceCostModelId"] != GATE_MODEL_ID:
-        raise VerificationError("gate policy requires collision-gates-v2 resources")
+    model_id = ADDRESSED_MODEL_ID if addressed_memory else GATE_MODEL_ID
+    if policy["sourceCostModelId"] != model_id:
+        raise VerificationError(f"gate policy requires {model_id} resources")
     if policy["timeUnit"] != "canonical-complete-hash-equivalents":
         raise VerificationError("gate policy requires canonical complete-hash equivalents")
     if type(policy["memoryUnitBytes"]) is not int or policy["memoryUnitBytes"] != 1048576:
@@ -97,18 +105,20 @@ def validate_gate_policy(policy):
     return dict(policy)
 
 
-def gate_policy_definition():
-    definition = validate_gate_policy(
-        load_json_bytes(GATE_POLICY_PATH.read_bytes(), str(GATE_POLICY_PATH)))
-    if (definition["id"] != GATE_POLICY_ID
-            or sha256_bytes(canonical_json_bytes(definition)) != GATE_POLICY_SHA256):
+def gate_policy_definition(*, addressed_memory=False):
+    path = ADDRESSED_POLICY_PATH if addressed_memory else GATE_POLICY_PATH
+    policy_id = ADDRESSED_POLICY_ID if addressed_memory else GATE_POLICY_ID
+    definition = validate_gate_policy(load_json_bytes(path.read_bytes(), str(path)), addressed_memory=addressed_memory)
+    if (definition["id"] != policy_id or (not addressed_memory
+            and sha256_bytes(canonical_json_bytes(definition)) != GATE_POLICY_SHA256)):
         raise VerificationError("gate policy does not match its pinned ID and definition hash")
     return definition
 
 
-def gate_scoring_metadata():
-    return {"scoreMetric": SCORE_METRIC, "scoringPolicyId": GATE_POLICY_ID,
-            "scoringPolicySha256": GATE_POLICY_SHA256}
+def gate_scoring_metadata(*, addressed_memory=False):
+    definition = gate_policy_definition(addressed_memory=addressed_memory)
+    return {"scoreMetric": SCORE_METRIC, "scoringPolicyId": definition["id"],
+            "scoringPolicySha256": sha256_bytes(canonical_json_bytes(definition))}
 
 
 def active_scoring_envelope():
@@ -143,9 +153,33 @@ def is_active(family, evaluation):
             and evaluation.get("policies") == active_evaluation_policies(family))
 
 
-def normalized_score(metrics):
-    """`hashsmash-gate-tm-v2`: timeLog2 + max(0, memoryLog2Bytes - 20) in gate units."""
-    definition = gate_policy_definition()
+def addressed_evaluation_policies(family):
+    """The standalone v3 verifier branch uses a score policy without a retained-result contract."""
+    if family not in FAMILIES:
+        raise VerificationError("addressed memory scoring does not include this family")
+    definition = gate_policy_definition(addressed_memory=True)
+    return {
+        "scoring": {
+            "id": definition["id"],
+            "definitionSha256": sha256_bytes(canonical_json_bytes(definition)),
+            "scoreMetric": SCORE_METRIC,
+            "sourceCostModelId": definition["sourceCostModelId"],
+            "timeUnit": definition["timeUnit"],
+            "memoryFormulaId": definition["memoryFormulaId"],
+            "objectives": objectives(),
+        },
+        "validity": {"id": "paired-lanes-v1", "lane": "exploratory"},
+    }
+
+
+def uses_addressed_memory(family, evaluation):
+    return (evaluation is not None and family in FAMILIES
+            and evaluation.get("policies") == addressed_evaluation_policies(family))
+
+
+def normalized_score(metrics, *, addressed_memory=False):
+    """Compute timeLog2 + max(0, memoryLog2Bytes - 20) for the selected gate model."""
+    definition = gate_policy_definition(addressed_memory=addressed_memory)
     if not isinstance(metrics, Mapping):
         raise VerificationError("official score metrics must be an object")
     if metrics.get("costModelId") != definition["sourceCostModelId"]:
@@ -184,8 +218,15 @@ def reference_gate_cost(family, rounds):
 
 
 class GateLedgerFamilyTrack(FamilyTrack):
-    """Same target as FamilyTrack in collision-gates-v2 units; claim schema 4 with gate-ledger.json."""
+    """A gate-ledger family target with claim schema 4."""
     gate_ledger = True
+    addressed_memory = False
+
+    def draft_claim(self):
+        claim = super().draft_claim()
+        claim["schema_version"] = 4
+        claim["claim"]["time_unit"] = engine.TIME_UNIT
+        return claim
 
     def reference_operation_cost(self, cost):
         return reference_gate_cost(self.family, self.rounds)
@@ -214,10 +255,25 @@ class GateLedgerFamilyTrack(FamilyTrack):
             GATE_MODEL_PATH,
             GATE_POLICY_PATH,
         ]
-        result["scoring_policy"] = gate_policy_definition()
+        if self.addressed_memory:
+            overlay = load_json_bytes(engine.ADDRESSED_GATES_PATH.read_bytes(), str(engine.ADDRESSED_GATES_PATH))
+            if overlay.get("id") != ADDRESSED_MODEL_ID or overlay.get("reference_model") != GATE_MODEL_ID:
+                raise VerificationError("unexpected addressed-memory cost model")
+            model.pop("legacy_conversions")
+            model.update(overlay)
+            files.extend([
+                ADDRESSED_POLICY_PATH, ADDRESSED_LEDGER_POLICY,
+                ROOT / "scripts/pareto_gate_ledger.py",
+                ROOT / "scripts/reference_operation_gate_caps_v6.py",
+                ROOT / "judge/prompts/gate-ledger-verify-v4.md",
+                *(ROOT / "judge/prompts" / name for name in ADDRESSED_VALIDITY_RUBRICS.values()),
+            ])
+        policies = (addressed_evaluation_policies(self.family) if self.addressed_memory
+                    else active_evaluation_policies(self.family))
+        result["scoring_policy"] = gate_policy_definition(addressed_memory=self.addressed_memory)
         result["pareto_adapter"] = {
             "id": "hashsmash-pareto-v1", "family": self.family,
-            "objectives": objectives(), "policies": active_evaluation_policies(self.family),
+            "objectives": objectives(), "policies": policies,
             "sha256": sha256_bytes(canonical_json_bytes({
                 str(path.relative_to(ROOT)): sha256_bytes(path.read_bytes()) for path in files
             })),
@@ -229,12 +285,26 @@ class GateLedgerFamilyTrack(FamilyTrack):
             "claimSchemaVersion": 4,
             "ledgerPath": "gate-ledger.json",
         }
+        if self.addressed_memory:
+            result["gate_ledger_policy"] = {
+                "evaluatorPolicy": "hashsmash-gate-ledger-scoring-v3",
+                "evaluatorPolicySha256": sha256_bytes(ADDRESSED_LEDGER_POLICY.read_bytes()),
+                "sharedRuntimeSha256": sha256_bytes(POLICY_PATH.read_bytes()),
+                "claimSchemaVersion": 4,
+                "ledgerPath": engine.LEDGER_PATH,
+                "identities": engine.engine_identities(addressed_memory=True),
+            }
         return deepcopy(result)
 
 
-def track_for(family, rounds):
+class AddressedMemoryFamilyTrack(GateLedgerFamilyTrack):
+    addressed_memory = True
+
+
+def track_for(family, rounds, *, addressed_memory=False):
     """The gate-ledger variant of pareto.targets.track_for (SHA-256, SHA3-256, BLAKE3)."""
     if family not in FAMILIES:
         raise VerificationError("gate-ledger scoring covers only SHA-256, SHA3-256 and BLAKE3")
     base = targets.track_for(family, rounds)
-    return GateLedgerFamilyTrack(**{field.name: getattr(base, field.name) for field in fields(base)})
+    track_type = AddressedMemoryFamilyTrack if addressed_memory else GateLedgerFamilyTrack
+    return track_type(**{field.name: getattr(base, field.name) for field in fields(base)})

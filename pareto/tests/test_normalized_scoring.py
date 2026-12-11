@@ -115,12 +115,18 @@ class ProjectionTests(unittest.TestCase):
         from pareto import gate_ledger
         manifest = json.loads((ROOT / 'pareto/benchmark.json').read_text())
         # pareto/setup.sh runs this in every live job, so it must accept the activated manifest too.
+        from scripts.activate_gate_ledger_switch import is_addressed_manifest
+        addressed = is_addressed_manifest(manifest)
         activated = json.loads((ROOT / 'pareto/activation/benchmark.json').read_text()) == manifest
         for lane in manifest['tracks']:
             self.assertEqual(lane['objectives'], OBJECTIVES)
-            expected = (gate_ledger.active_evaluation_policies(lane['name'])
-                        if activated and lane['name'] in gate_ledger.FAMILIES
-                        else scoring.evaluation_policies(lane['name']))
+            family = lane['name']
+            if addressed and family in gate_ledger.FAMILIES:
+                expected = gate_ledger.addressed_evaluation_policies(family)
+            elif activated and family in gate_ledger.FAMILIES:
+                expected = gate_ledger.active_evaluation_policies(family)
+            else:
+                expected = scoring.evaluation_policies(family)
             self.assertEqual(lane['paretoPolicies'], expected)
             self.assertEqual(lane['paretoPolicies']['scoring']['objectives'], lane['objectives'])
 

@@ -1,8 +1,8 @@
 """The inactive and activated Pareto manifests, whichever form is checked in.
 
-Activation replaces pareto/benchmark.json with pareto/activation/benchmark.json, so
-after it the in-tree manifest is the activated form. These tests must pass in both
-forms and still fail on a partially applied manifest.
+The current manifest can instead select the addressed-memory verifier. In that
+case, derive the inactive fixture and compare its activation with the archived
+v2 manifest.
 """
 
 from copy import deepcopy
@@ -32,20 +32,20 @@ def is_activated() -> bool:
 
 
 def inactive_manifest() -> dict:
-    """The inactive form: the in-tree manifest, or its exact reconstruction once activated.
+    """The inactive form, reconstructed from a recognized gate-ledger manifest.
 
-    The reconstruction must re-activate to the in-tree bytes, so it is the manifest that
-    `activate_gate_ledger_switch.py apply` replaced. Any other in-tree manifest, including
+    The reconstruction must activate to the archived v2 bytes. Any other in-tree manifest, including
     a partially applied one, is returned unchanged for the inactive checks to reject.
     """
     current = json.loads((ROOT / "pareto/benchmark.json").read_text())
-    if not is_activated():
+    archived = is_activated() or activation.is_addressed_manifest(current)
+    if not archived:
         return current
     inactive = _deactivated(current)
-    if activation.render(activation.activated(inactive)) != (ROOT / "pareto/benchmark.json").read_text():
+    if activation.render(activation.activated(inactive)) != activation.ACTIVATED.read_text():
         raise AssertionError("activated manifest does not re-activate from its inactive form")
     return inactive
 
 
 def inactive_manifest_text() -> str:
-    return activation.render(inactive_manifest()) if is_activated() else (ROOT / "pareto/benchmark.json").read_text()
+    return activation.render(inactive_manifest())

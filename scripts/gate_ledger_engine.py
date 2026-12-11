@@ -22,11 +22,15 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from scripts import addressed_memory_costs  # noqa: E402
 from scripts import conservative_reorg_engine as d23  # noqa: E402  (the d23bcbe8 primitives)
 from verifier.errors import VerificationError  # noqa: E402
 from verifier.io import canonical_json_bytes, load_json_bytes, sha256_bytes  # noqa: E402
 
 SCHEMA_VERSION = "hashsmash-gate-ledger-v2"
+ADDRESSED_SCHEMA_VERSION = "hashsmash-gate-ledger-v3"
+ADDRESSED_SCHEMA_PATH = ROOT / "schemas/hashsmash-gate-ledger-v3.schema.json"
+ADDRESSED_GATES_PATH = ROOT / "cost-models/collision-gates-v3.json"
 RESULT_VERSION = "hashsmash-gate-ledger-evaluation-v1"
 LEDGER_PATH = "gate-ledger.json"
 SCHEMA_PATH = ROOT / "schemas/hashsmash-gate-ledger-v2.schema.json"
@@ -143,7 +147,25 @@ def neutral_k() -> int:
     return legacy["gate_cap_per_covered_primitive"]
 
 
-def resolve_cap(cap, path: str, caps: dict) -> int:
+def resolve_cap(cap, path: str, caps: dict, *, addressed_memory: bool = False) -> int:
+    if addressed_memory and isinstance(cap, dict):
+        table, name = cap.get("table"), cap.get("name")
+        if table == addressed_memory_costs.TABLE:
+            if not isinstance(name, str):
+                _fail(f"{path}.name must name an addressed memory operation")
+            fields = {"table", "name", "width", "address_bits"}
+            if name in addressed_memory_costs.BULK_OPERATIONS:
+                fields.add("max_bytes")
+            _fields(cap, path, fields)
+            try:
+                return addressed_memory_costs.resolve(cap, caps)
+            except ValueError as error:
+                _fail(f"{path}: {error}")
+        if table == "pointer_dereference_caps_by_width" or (
+            table == "old_word_ram_primitive_caps" and isinstance(name, str)
+            and name in addressed_memory_costs.RETIRED_WORD_OPERATIONS
+        ):
+            _fail(f"{path}: use addressed_memory_caps for memory operations")
     _fields(cap, path, {"table", "name", "width", "value"})
     if not isinstance(cap["table"], str) or cap["table"] not in CAP_TABLES or not isinstance(cap["name"], str):
         _fail(f"{path}.table is not a published cap table")
@@ -229,7 +251,7 @@ def parse_ledger(data: bytes):
         _fail(f"{LEDGER_PATH} nesting exceeds the parser limit")
 
 
-def evaluate(ledger, lines: list[str], *, check_totals: bool = True) -> dict:
+def evaluate(ledger, lines: list[str], *, check_totals: bool = True, addressed_memory: bool = False) -> dict:
     """Validate and score a ledger against the exact proof lines. Raises on any failure.
 
     ``check_totals=False`` is only for authoring tools that fill in the declared totals.
@@ -238,8 +260,9 @@ def evaluate(ledger, lines: list[str], *, check_totals: bool = True) -> dict:
         "schema_version", "target_id", "memory_log2_bytes", "categories",
         "target_compressions", "direct_gate_components", "totals",
     })
-    if ledger["schema_version"] != SCHEMA_VERSION:
-        _fail(f"schema_version must equal {SCHEMA_VERSION}")
+    schema_version = ADDRESSED_SCHEMA_VERSION if addressed_memory else SCHEMA_VERSION
+    if ledger["schema_version"] != schema_version:
+        _fail(f"schema_version must equal {schema_version}")
     numerator, denominator = target_constants(ledger["target_id"])
     memory = ledger["memory_log2_bytes"]
     if not isinstance(memory, str) or not _DECIMAL.fullmatch(memory):
@@ -263,9 +286,9 @@ def evaluate(ledger, lines: list[str], *, check_totals: bool = True) -> dict:
             _fail(f"{path}.count_basis must be one of {sorted(COUNT_BASES)}")
         validate_citations(category["citations"], f"{path}.citations", lines)
         count = eval_expression(category["count"], f"{path}.count", budget)
-        cap = resolve_cap(category["cap"], f"{path}.cap", caps)
+        cap = resolve_cap(category["cap"], f"{path}.cap", caps, addressed_memory=addressed_memory)
         gates += count * cap
-        rows.append({"kind": "category", "id": identity, "count": count, "cap": dict(category["cap"]),
+        rows.append({"kind": "category", "id": identity, "count": count, "cap": {**category["cap"], "value": cap},
                      "count_basis": category["count_basis"], "gates": count * cap})
     target = _fields(ledger["target_compressions"], "$.target_compressions", {"count", "citations"})
     compressions = eval_expression(target["count"], "$.target_compressions.count", budget)
@@ -320,7 +343,7 @@ def evaluate(ledger, lines: list[str], *, check_totals: bool = True) -> dict:
         "memory_log2_bytes": memory,
         "normalized_time_memory_log2": score,
         "rows": rows,
-        "identities": engine_identities(),
+        "identities": engine_identities(addressed_memory=addressed_memory),
     }
 
 
@@ -338,18 +361,18 @@ def upward_score(time_log2: str, memory: str) -> str:
         return format(total.quantize(Decimal(1).scaleb(-d23.SERIAL_DIGITS)), f".{d23.SERIAL_DIGITS}f")
 
 
-def with_totals(ledger: dict, lines: list[str]) -> dict:
+def with_totals(ledger: dict, lines: list[str], *, addressed_memory: bool = False) -> dict:
     """Return a copy whose declared totals equal the engine result (authoring helper)."""
-    result = evaluate(ledger, lines, check_totals=False)
+    result = evaluate(ledger, lines, check_totals=False, addressed_memory=addressed_memory)
     value = json.loads(json.dumps(ledger))
     value["totals"] = {"absolute_gate_work_bound": result["absolute_gate_work_bound"],
                        "time_log2": result["time_log2"]}
-    evaluate(value, lines)
+    evaluate(value, lines, addressed_memory=addressed_memory)
     return value
 
 
-def engine_identities() -> dict:
-    return {
+def engine_identities(*, addressed_memory: bool = False) -> dict:
+    result = {
         "engine_sha256": sha256_bytes(Path(__file__).read_bytes()),
         "d23bcbe8_engine_sha256": sha256_bytes(Path(d23.__file__).read_bytes()),
         "ledger_schema_sha256": sha256_bytes(SCHEMA_PATH.read_bytes()),
@@ -357,6 +380,15 @@ def engine_identities() -> dict:
         "gate_model_sha256": sha256_bytes(GATES_PATH.read_bytes()),
         "numerators_sha256": sha256_bytes(NUMERATORS_PATH.read_bytes()),
     }
+    if addressed_memory:
+        result.update(
+            ledger_schema_sha256=sha256_bytes(ADDRESSED_SCHEMA_PATH.read_bytes()),
+            reference_gate_model_sha256=result["gate_model_sha256"],
+            gate_model_sha256=sha256_bytes(ADDRESSED_GATES_PATH.read_bytes()),
+            addressed_memory_costs_sha256=sha256_bytes(Path(addressed_memory_costs.__file__).read_bytes()),
+            memory_lowering_sha256=sha256_bytes(Path(addressed_memory_costs.reference_caps.__file__).read_bytes()),
+        )
+    return result
 
 
 def check_claim(result: dict, claim: dict, *, family: str, rounds: int) -> None:
@@ -376,12 +408,12 @@ def check_claim(result: dict, claim: dict, *, family: str, rounds: int) -> None:
         _fail("claim.memory_log2_bytes must equal the ledger memory_log2_bytes")
 
 
-def evaluate_bytes(ledger_bytes: bytes, proof_bytes: bytes) -> dict:
+def evaluate_bytes(ledger_bytes: bytes, proof_bytes: bytes, *, addressed_memory: bool = False) -> dict:
     """Score untrusted ledger bytes; every malformed input is a VerificationError rejection."""
     ledger = parse_ledger(ledger_bytes)
     lines = proof_lines_from_bytes(proof_bytes)
     try:
-        result = evaluate(ledger, lines)
+        result = evaluate(ledger, lines, addressed_memory=addressed_memory)
     except VerificationError:
         raise
     except RecursionError:
@@ -410,6 +442,7 @@ def main(argv=None) -> int:
     cite = sub.add_parser("cite", help="print the citation object for proof lines")
     cite.add_argument("--proof", type=Path, required=True)
     cite.add_argument("lines", type=int, nargs="+")
+    parser.add_argument("--addressed-memory", action="store_true", help="use the v3 addressed-memory ledger policy")
     args = parser.parse_args(argv)
     try:
         if args.command == "cite":
@@ -419,10 +452,10 @@ def main(argv=None) -> int:
             return 0
         if args.command == "fill-totals":
             value = with_totals(parse_ledger(args.ledger.read_bytes()),
-                                proof_lines_from_bytes(args.proof.read_bytes()))
+                                proof_lines_from_bytes(args.proof.read_bytes()), addressed_memory=args.addressed_memory)
             print(json.dumps(value, indent=1))
             return 0
-        result = evaluate_bytes(args.ledger.read_bytes(), args.proof.read_bytes())
+        result = evaluate_bytes(args.ledger.read_bytes(), args.proof.read_bytes(), addressed_memory=args.addressed_memory)
         if args.claim:
             claim = load_json_bytes(args.claim.read_bytes(), str(args.claim))
             family, rounds = _TARGET.fullmatch(result["target_id"]).groups()

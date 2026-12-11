@@ -30,12 +30,14 @@ OBLIGATIONS = {
 # Successor rubrics that only the activated gate-ledger path selects (pareto/gate_ledger.py).
 # Without an override every stage uses its -v1 rubric, byte for byte.
 RUBRIC_SUCCESSORS = {"common": "paired-common-v2.md", "lane_cost": "lane-cost-v2.md"}
+ADDRESSED_MEMORY_RUBRICS = {"common": "paired-common-v3.md", "lane_cost": "lane-cost-v3.md"}
 _RUBRIC_OVERRIDES: dict[str, str] = {}
 
 
 @contextmanager
 def rubric_overrides(overrides: Mapping[str, str]):
-    if any(RUBRIC_SUCCESSORS.get(stage) != name for stage, name in overrides.items()):
+    if any(stage not in RUBRIC_SUCCESSORS or name not in (RUBRIC_SUCCESSORS[stage], ADDRESSED_MEMORY_RUBRICS[stage])
+           for stage, name in overrides.items()):
         raise ValueError("unknown paired-review rubric override")
     previous = dict(_RUBRIC_OVERRIDES)
     _RUBRIC_OVERRIDES.update(overrides)

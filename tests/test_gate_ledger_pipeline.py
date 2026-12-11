@@ -36,11 +36,13 @@ def evaluation(*, active=True, fields=None, family="blake3"):
 class Harness:
     """A temporary Pareto state root with a ready gate-ledger candidate."""
 
-    def __init__(self, test, *, ledger=None, claim=None, review_verdict="accept", gated=True, extra_ledger=False):
+    def __init__(self, test, *, ledger=None, claim=None, review_verdict="accept", gated=True,
+                 extra_ledger=False, addressed_memory=False):
         tmp = tempfile.TemporaryDirectory()
         test.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.track = gate_track_for("blake3", 3) if gated else track_for("blake3", 3)
+        self.track = (gate_track_for("blake3", 3, addressed_memory=addressed_memory)
+                      if gated else track_for("blake3", 3))
         self.ledger = fx.ledger() if ledger is None else ledger
         if gated:
             self.candidate = fx.gate_candidate(self.root, self.track, self.ledger, claim=claim)

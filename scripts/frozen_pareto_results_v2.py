@@ -25,7 +25,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pareto.gate_ledger import FAMILIES, active_evaluation_policies, switch_policy  # noqa: E402
+from pareto.gate_ledger import FAMILIES, active_evaluation_policies, switch_policy, uses_addressed_memory  # noqa: E402
 from scripts import frozen_pareto_results as v1  # noqa: E402
 from verifier.io import atomic_write_bytes, atomic_write_json, canonical_json_bytes, load_json_bytes  # noqa: E402
 
@@ -192,9 +192,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "classify":
             retained = classify_evaluation(family=args.family)
-            invalid = retained and v1.load_evaluation()["retained_result"]["validity"]["valid"] is False
-            gated = not retained and args.family in FAMILIES and \
-                v1.load_evaluation().get("policies") == active_evaluation_policies(args.family)
+            evaluation = v1.load_evaluation()
+            invalid = retained and evaluation["retained_result"]["validity"]["valid"] is False
+            gated = not retained and args.family in FAMILIES and (
+                uses_addressed_memory(args.family, evaluation) and evaluation["fields"]["scores"]
+                or evaluation.get("policies") == active_evaluation_policies(args.family)
+            )
             # gate_ledger=true selects the accounting job; otherwise it is skipped entirely.
             # retained_invalid=true keeps the records token out of the retained job.
             line = (f"retained={'true' if retained else 'false'}\n"

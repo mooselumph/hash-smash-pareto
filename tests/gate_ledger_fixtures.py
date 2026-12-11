@@ -69,7 +69,7 @@ def finalize(value):
 
 
 def gate_claim(track, value, *, ready=True):
-    result = engine.evaluate(value, lines())
+    result = engine.evaluate(value, lines(), addressed_memory=track.addressed_memory)
     claim = track.draft_claim()
     claim.update(schema_version=4, submission_state="ready" if ready else "draft", gate_ledger="gate-ledger.json")
     claim["claim"].update(time_log2=float(result["time_log2"]), memory_log2_bytes=float(value["memory_log2_bytes"]),

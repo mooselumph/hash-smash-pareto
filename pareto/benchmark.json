@@ -19,10 +19,10 @@
       ],
       "paretoPolicies": {
         "scoring": {
-          "id": "hashsmash-gate-tm-v2",
-          "definitionSha256": "47e05e270cdef704c30b9bc547c9a93b09914b6a0954aac69625f826bb6364a3",
+          "id": "hashsmash-gate-tm-v3",
+          "definitionSha256": "d49d171d14b3439f235eac4afaed217250c5e08da19cd3327c124cdf39157316",
           "scoreMetric": "normalizedTimeMemoryLog2",
-          "sourceCostModelId": "collision-gates-v2",
+          "sourceCostModelId": "collision-gates-v3",
           "timeUnit": "canonical-complete-hash-equivalents",
           "memoryFormulaId": "mib-floor-log2-v1",
           "objectives": [
@@ -34,9 +34,7 @@
               "name": "normalizedTimeMemoryLog2",
               "direction": "-"
             }
-          ],
-          "reorg_policy": "hashsmash-gate-ledger-v1-retained-v1",
-          "retained_result": "yukon-retained-result-v1"
+          ]
         },
         "validity": {
           "id": "paired-lanes-v1",
@@ -91,10 +89,10 @@
       ],
       "paretoPolicies": {
         "scoring": {
-          "id": "hashsmash-gate-tm-v2",
-          "definitionSha256": "47e05e270cdef704c30b9bc547c9a93b09914b6a0954aac69625f826bb6364a3",
+          "id": "hashsmash-gate-tm-v3",
+          "definitionSha256": "d49d171d14b3439f235eac4afaed217250c5e08da19cd3327c124cdf39157316",
           "scoreMetric": "normalizedTimeMemoryLog2",
-          "sourceCostModelId": "collision-gates-v2",
+          "sourceCostModelId": "collision-gates-v3",
           "timeUnit": "canonical-complete-hash-equivalents",
           "memoryFormulaId": "mib-floor-log2-v1",
           "objectives": [
@@ -106,9 +104,7 @@
               "name": "normalizedTimeMemoryLog2",
               "direction": "-"
             }
-          ],
-          "reorg_policy": "hashsmash-gate-ledger-v1-retained-v1",
-          "retained_result": "yukon-retained-result-v1"
+          ]
         },
         "validity": {
           "id": "paired-lanes-v1",
@@ -163,10 +159,10 @@
       ],
       "paretoPolicies": {
         "scoring": {
-          "id": "hashsmash-gate-tm-v2",
-          "definitionSha256": "47e05e270cdef704c30b9bc547c9a93b09914b6a0954aac69625f826bb6364a3",
+          "id": "hashsmash-gate-tm-v3",
+          "definitionSha256": "d49d171d14b3439f235eac4afaed217250c5e08da19cd3327c124cdf39157316",
           "scoreMetric": "normalizedTimeMemoryLog2",
-          "sourceCostModelId": "collision-gates-v2",
+          "sourceCostModelId": "collision-gates-v3",
           "timeUnit": "canonical-complete-hash-equivalents",
           "memoryFormulaId": "mib-floor-log2-v1",
           "objectives": [
@@ -178,9 +174,7 @@
               "name": "normalizedTimeMemoryLog2",
               "direction": "-"
             }
-          ],
-          "reorg_policy": "hashsmash-gate-ledger-v1-retained-v1",
-          "retained_result": "yukon-retained-result-v1"
+          ]
         },
         "validity": {
           "id": "paired-lanes-v1",

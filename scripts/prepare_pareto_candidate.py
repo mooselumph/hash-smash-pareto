@@ -6,7 +6,8 @@ from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pareto.targets import FAMILIES, track_for
+from pareto.targets import FAMILIES
+from scripts.pareto_candidate import configured_track
 
 
 def main():
@@ -15,7 +16,7 @@ def main():
     parser.add_argument('--rounds', required=True, type=int)
     parser.add_argument('--destination', required=True, type=Path)
     args = parser.parse_args()
-    track = track_for(args.family, args.rounds)
+    track = configured_track(args.family, args.rounds)
     args.destination.mkdir(parents=True, exist_ok=False)
     (args.destination / 'claim.json').write_text(json.dumps(track.draft_claim(), indent=2)+'\n')
     (args.destination / 'proof.md').write_text('# Draft collision research\n\nSupply a complete construction and total-cost argument.\n')

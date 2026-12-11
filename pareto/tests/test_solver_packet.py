@@ -100,16 +100,18 @@ class FamilyPacketTests(unittest.TestCase):
              patch.object(pareto_candidate, 'validate_candidate', side_effect=AssertionError('must not read a candidate')), \
              redirect_stdout(output):
             pareto_candidate.main(['--family', 'blake3', '--rounds', '3', '--show-contract'])
-        self.assertEqual(json.loads(output.getvalue())['benchmark'], track_for('blake3', 3).benchmark())
+        expected_track = pareto_candidate.configured_track('blake3', 3)
+        self.assertEqual(json.loads(output.getvalue())['benchmark'], expected_track.benchmark())
         result = subprocess.run([sys.executable, '../scripts/pareto_candidate.py', '--family', 'blake3',
                                  '--rounds', '3', '--show-contract'], cwd=repo / 'pareto',
                                 check=True, capture_output=True, text=True)
         displayed = json.loads(result.stdout)
         contract = displayed['benchmark']
-        self.assertEqual(contract, track_for('blake3', 3).benchmark())
+        self.assertEqual(contract, expected_track.benchmark())
         self.assertEqual(contract['target_profile']['rounds'], 3)
-        self.assertEqual(displayed['reference_operation_cost'], track_for('blake3', 3).reference_operation_cost({}))
-        self.assertAlmostEqual(contract['cost_model']['operation_weights']['word_operation'], 1 / displayed['reference_operation_cost'])
+        self.assertEqual(displayed['reference_operation_cost'], expected_track.reference_operation_cost({}))
+        weight = 'boolean_gate' if getattr(expected_track, 'gate_ledger', False) else 'word_operation'
+        self.assertAlmostEqual(contract['cost_model']['operation_weights'][weight], 1 / displayed['reference_operation_cost'])
 
 
     def test_draft_family_is_not_exportable(self):

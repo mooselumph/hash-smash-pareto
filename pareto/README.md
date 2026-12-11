@@ -45,17 +45,16 @@ This is trusted intake rejection after upload, not archive parsing in the API.
 
 Supported counts are SHA-256 1–64, SHA3-256 1–24, BLAKE3 1–7, and Orchard 0–56
 partial rounds. All supported profiles are fixed at import. Adding any of these
-counts requires only the admission update. Changing target semantics, cost model
-or judge requires an explicit Yukon reorg; round admission never substitutes for
-that operation.
+counts requires only the admission update. Cost-model changes need a new verifier or evaluation. Round admission controls
+which rounds a new submission may use.
 
 ## Scoring and judge
 
 The tuple is `[rounds, normalizedTimeMemoryLog2]`: maximize rounds and minimize
 `timeLog2 + max(0, memoryLog2Bytes - 20)` in every family, including Orchard.
 Memory up to one MiB (1,048,576 bytes) adds zero; each doubling above that adds one.
-Time remains total work in selected-round target-compression units; raw time and
-memory remain separate reviewed metrics. Memory is part of the cost axis, with
+Time is total work in the units defined by the selected verifier. The verifier
+reviews raw time and memory as separate metrics. Memory is part of the cost axis, with
 no additional objective or tie-break. See the [pinned scoring definitions,
 source attribution and transport contract](../scoring-policies/README.md).
 The adapter calls the original intake, certificate and experiment gates, original
@@ -64,21 +63,16 @@ then explicitly projects the authenticated raw bounds at the Pareto boundary.
 `judge/`, its prompts and `schemas/claim-frontier-v3.schema.json` remain unchanged.
 The successor claim schema only expands the trusted target roster.
 
-SHA-256, SHA3 and BLAKE3 use the original exact target semantics and v5 cost model.
-Their per-round normalization is computed using the original organizer reference
-operation counter. The import baseline is an explicit invalid draft smoke check,
-not an incumbent or human-accepted submission. Its null-score output still
-identifies the normalized scoring policy; no resource measurements are fabricated.
+SHA-256, SHA3-256 and BLAKE3 keep the original target semantics. The import
+baseline is an organizer draft that exercises the intake and scoring path. Its
+null-score output identifies the normalized scoring policy.
 Negative candidate decisions are valid Pareto artifacts; missing evidence/provider failures fail the execution.
 
-Inactive successor: [gate-ledger scoring](./GATE_LEDGER.md). After
-[activation](./ACTIVATION.md), SHA-256, SHA3-256 and BLAKE3 move to
-`hashsmash-gate-tm-v2` in [`collision-gates-v2`](./GATE_ACCOUNTING.md) units.
-Submitters supply an exact gate ledger, a deterministic engine computes the time,
-and a GPT-5.6 Sol accounting review (direct OpenAI or Bedrock) accepts it or rejects it with
-findings. Historical submissions are re-scored once, from organizer-frozen offline
-results ([frozen reorg](../docs/PARETO_FROZEN_REORG.md)). One manifest change
-activates both.
+The SHA-256, SHA3-256 and BLAKE3 source manifest defines the
+[addressed-memory verifier](./ADDRESSED_MEMORY.md). It prices gate ledgers with
+`hashsmash-gate-tm-v3` while keeping the per-round canonical reference workloads.
+Yukon uses the policy pinned by the selected verifier. Historical
+[gate-ledger v2](./GATE_LEDGER.md) results retain their original policy.
 
 ## Orchard target
 

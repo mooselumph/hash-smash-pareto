@@ -39,10 +39,16 @@ def evaluate_candidate(paths) -> tuple[dict, dict, dict[str, bytes]]:
         raise VerificationError("gate-ledger.json is required for a ready submission")
     sources = [row["path"] for row in intake["files"]
                if row["path"].startswith("experiments/") and row["path"] != "experiments/manifest.json"]
-    contents = _files(paths.candidate, ["proof.md", ledger_row["path"], *sources])
-    if sha256_bytes(contents[ledger_row["path"]]) != ledger_row["sha256"]:
-        raise VerificationError("gate-ledger.json changed during intake")
-    result = engine.evaluate_bytes(contents[ledger_row["path"]], contents["proof.md"])
+    try:
+        contents = _files(paths.candidate, ["proof.md", ledger_row["path"], *sources])
+    except KeyError as error:
+        raise VerificationError("candidate files changed during intake") from error
+    hashes = {row["path"]: row["sha256"] for row in intake["files"]}
+    for name, data in contents.items():
+        if sha256_bytes(data) != hashes[name]:
+            raise VerificationError(f"{name} changed during intake")
+    result = engine.evaluate_bytes(contents[ledger_row["path"]], contents["proof.md"],
+                                   addressed_memory=paths.track.addressed_memory)
     engine.check_claim(result, intake["claim"], family=paths.track.family, rounds=paths.track.rounds)
     result["package_sha256"] = intake["package_sha256"]
     result["target_config_sha256"] = paths.track.config_sha256()
@@ -113,7 +119,7 @@ def score_metrics(paths) -> dict:
     accepted = accepted_result(paths)
     result = accepted["engine"]
     return {
-        "costModelId": "collision-gates-v2",
+        "costModelId": "collision-gates-v3" if paths.track.addressed_memory else "collision-gates-v2",
         "timeUnit": engine.TIME_UNIT,
         "timeLog2": float(result["time_log2"]),
         "memoryLog2Bytes": float(result["memory_log2_bytes"]),
@@ -123,7 +129,8 @@ def score_metrics(paths) -> dict:
         "gateLedgerSha256": result["ledger_sha256"],
         "gateLedgerEvaluationSha256": engine.result_sha256(result),
         "gateLedgerAccountingDossierSha256": accepted["dossier_sha256"],
-        "gateLedgerPolicy": "hashsmash-gate-ledger-scoring-v2",
+        "gateLedgerPolicy": ("hashsmash-gate-ledger-scoring-v3" if paths.track.addressed_memory
+                             else "hashsmash-gate-ledger-scoring-v2"),
         "inputPackageSha256": result["package_sha256"],
         "targetConfigSha256": result["target_config_sha256"],
     }

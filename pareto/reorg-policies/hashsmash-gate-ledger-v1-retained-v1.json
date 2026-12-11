@@ -48,7 +48,7 @@
     },
     "engine": {
       "path": "scripts/gate_ledger_engine.py",
-      "sha256": "baa6b42979a99a03daa0c3bb9c9e9913622e5f775959d6b56bcf5cbc8c5d3916"
+      "sha256": "ad673aedb7b148572447af2aefaa5c0b864a15002958e85e1b1656bd4a09525a"
     },
     "engine_primitives": {
       "commit": "d23bcbe8ded5170083edeeedba22c220bf6c3307",
@@ -75,7 +75,7 @@
       "max_output_tokens": 32768,
       "module": {
         "path": "judge/gate_ledger_review.py",
-        "sha256": "1e015763c0a2a4109fafb7675f43166897c33c4f9781b40549468025d8558156"
+        "sha256": "e2faa77da79af0d1554716843aa2334ecc75ac9527c1cc69250cf14172c13dd2"
       },
       "output_contract": {
         "path": "judge/prompts/bedrock-sol-json-v1.md",

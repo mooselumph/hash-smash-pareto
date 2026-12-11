@@ -67,19 +67,18 @@ candidate code on the host or change the harness.
 
 ## Reviewable submission
 
-Supply a self-contained `proof.md`, consistent schema-v3 `claim.json`, and declared
-certificate/experiment manifests. Retain a valid certificate manifest even when
+Supply a self-contained `proof.md`, a `claim.json` for the selected verifier, and
+declared certificate/experiment manifests. Retain a valid certificate manifest even when
 empty. Keep `lane: exploratory`, the selected target profile and its round count.
 Leave incomplete work `draft`; set `submission_state: ready` only for a complete
 construction and supported resource/probability argument. Ready is not qualified.
 
-After the organizer activates gate-ledger scoring (policy
-`hashsmash-gate-ledger-v1-retained-v1`, shown as `paretoPolicies.scoring.reorg_policy`
-on the live benchmark), SHA-256, SHA3-256 and BLAKE3 submissions also need a
+On a gate-ledger verifier, SHA-256, SHA3-256 and BLAKE3 submissions require
 `gate-ledger.json` and a schema-version-4 claim in `canonical-complete-hash-equivalents`.
-Read [gate-ledger scoring](./GATE_LEDGER.md) for the cap table, per-round constants,
-format, worked example, strict rules and rejection semantics. An unsupported ledger is
-rejected with findings; it is never corrected for you.
+Check the selected verifier's scoring policy. For `hashsmash-gate-tm-v3`, use the
+[addressed-memory v3 ledger](./ADDRESSED_MEMORY.md). The earlier v2 verifier uses
+[gate-ledger v2](./GATE_LEDGER.md). The accounting stage returns findings when a
+ledger lacks support. Use those findings to revise your ledger.
 
 Justify success probability at least 0.39 and `claim.time_log2` in the selected
 cost model. Count total work across all processors, including preprocessing,

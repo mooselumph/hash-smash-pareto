@@ -1,0 +1,10 @@
+{
+  "id": "hashsmash-gate-tm-v3",
+  "version": 3,
+  "formula": "timeLog2 + log2(memoryUnits)",
+  "memoryFormulaId": "mib-floor-log2-v1",
+  "sourceCostModelId": "collision-gates-v3",
+  "timeUnit": "canonical-complete-hash-equivalents",
+  "memoryUnitBytes": 1048576,
+  "minimumMemoryUnits": 1
+}
