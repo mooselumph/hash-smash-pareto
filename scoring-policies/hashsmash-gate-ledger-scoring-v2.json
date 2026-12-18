@@ -1,0 +1,74 @@
+{
+  "id": "hashsmash-gate-ledger-scoring-v2",
+  "version": 2,
+  "families": [
+    "sha256",
+    "sha3-256",
+    "blake3"
+  ],
+  "role": "Live scoring of new Pareto submissions from a submitter-supplied gate ledger. Inactive until the evaluator switch hashsmash-gate-ledger-v1-retained-v1 is applied to the manifest.",
+  "submission": {
+    "claim_schema": "pareto/schemas/claim-gate-ledger-v1.json",
+    "claim_schema_version": 4,
+    "ledger_path": "gate-ledger.json",
+    "ledger_schema": "schemas/hashsmash-gate-ledger-v2.schema.json",
+    "ledger_schema_version": "hashsmash-gate-ledger-v2",
+    "required_for": "every submission with submission_state ready",
+    "citations": "1-based proof.md lines with the SHA-256 of the exact line text without its newline"
+  },
+  "engine": {
+    "path": "scripts/gate_ledger_engine.py",
+    "primitives": "scripts/conservative_reorg_engine.py at d23bcbe8 (exact power-of-two ceilings, cap identity resolution, citation hashing, upward log2 serialization)",
+    "formula": "B = N*H + sum_i(cap_i*W_i) + sum(direct gate components)",
+    "time_log2": "log2(B/D) rounded upward to 12 decimal digits",
+    "time_unit": "canonical-complete-hash-equivalents",
+    "score": "time_log2 + max(0, memory_log2_bytes - 20)",
+    "claim_binding": "claim.time_log2 and claim.memory_log2_bytes must equal the engine time_log2 and ledger memory_log2_bytes; ledger totals must equal the engine B and time_log2",
+    "bounds": {
+      "ledger_bytes": 262144,
+      "expression_nodes": 20000,
+      "expression_depth": 32,
+      "value_bits": 4096,
+      "power_of_two_exponent": 4096
+    }
+  },
+  "caps": {
+    "operation_cap_policy": "scoring-policies/hashsmash-operation-gate-caps-v7.json",
+    "tables": [
+      "integer_caps_by_width",
+      "pointer_dereference_caps_by_width",
+      "full_product_caps",
+      "old_word_ram_primitive_caps",
+      "neutral_caps",
+      "floating_point_caps",
+      "hash_caps"
+    ],
+    "old_word_ram_primitive_caps": "cost-models/collision-gates-v2.json legacy_conversions.collision-frontier-v5-k6375-v1.covered_primitives at their published gate caps; an independent uniform random word drawn from the randomness source is 0",
+    "neutral_caps": {
+      "K": "gate_cap_per_covered_primitive of collision-frontier-v5-k6375-v1 (6375); valid for any covered old word-RAM primitive and asserting no operation kind"
+    },
+    "floating_point_caps": "IEEE-754 binary32/binary64 Wasm operations, one entry per executed operation (scripts/counted_float_lowering_v7.py)",
+    "hash_caps": "complete SHA-256 compressions, Keccak-f[1600] permutations and BLAKE3 compressions, per call by each entry's library_rule",
+    "uncapped": "other library functions (log, exp, pow, trigonometry, parsing, sorting, allocation, I/O, system calls) and bodies that are not exhibited"
+  },
+  "constants": {
+    "N": "cost-models/collision-gates-v2-historical-numerator-workloads-v1.json gate_counts (docs/HISTORICAL_TARGET_CONVERSIONS_V2.md); BLAKE3 r1-r7 numerator 7172 + 8416*(r-1). Targets without a registered N must use H = 0 and direct gate components.",
+    "D": "cost-models/collision-gates-v2.json reference_gate_costs"
+  },
+  "pipeline": {
+    "intake": "Schema, cap identity, citation hashes, exact arithmetic and claim equality. Any engine failure rejects the submission at intake.",
+    "validity": "The existing paired validity review is unchanged.",
+    "accounting": "After validity passes, the accounting judge (prompt gate-ledger-verify-v3) accepts or rejects the ledger with findings. It never returns a modified ledger.",
+    "score": "The published score is the engine output on an accepted ledger.",
+    "preprocessing": "Preprocessing, setup and parameter search are charged like any other work; there is no accepted historical ledger and no accepted-unit precedence."
+  },
+  "outcomes": {
+    "engine_failure": "invalid at intake, with the engine error",
+    "accounting_reject": "invalid, with the judge's blocking findings; the ledger is never rewritten",
+    "accounting_accept": "valid and scored with the engine result, including valid but loose ledgers",
+    "valid_unscored": "only for valid submissions with no claimed score, such as validity-only evaluations",
+    "score_only_reject": "a descriptor-less score-only evaluation cannot change validity, so a rejected ledger is unscored with the findings",
+    "judge_failure": "infrastructure failure; no score and no judgment"
+  },
+  "supersedes": "hashsmash-gate-ledger-scoring-v1"
+}

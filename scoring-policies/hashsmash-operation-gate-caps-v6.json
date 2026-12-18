@@ -1,0 +1,3057 @@
+{
+  "c_fixed_width_operators": {
+    "bulk_loop_mapping": "A proved memcpy/memmove-like loop may use the memory.copy word construction and a proved memset-like loop may use memory.fill. Library calls themselves receive no per-call cap without a body.",
+    "function_calls": "Charge an exhibited body. A library or user call without a body or stated lowering has no cap and forces null.",
+    "operator_to_cap_table": {
+      "arithmetic": "+,-,* map to add/subtract/multiply; /,% map by signedness.",
+      "bitwise": "&,|,^,~ map to and/or/xor/not.",
+      "casts": "integer casts map to extend/wrap; floating casts map to the named IEEE conversion.",
+      "comparisons": "==,!=,<,<=,>,>= map to equality or signed/unsigned compare.",
+      "conditional": "?: maps to select at the result semantic width.",
+      "logical": "!,&&,|| use equal-to-zero and Boolean AND/OR with short-circuit control.",
+      "pointers": "pointer +/- and subtraction charge address-width add/subtract plus scale multiplication; dereference and array indexing additionally charge the matching 8/16/32/64-bit memory access.",
+      "shifts": "<< and >> map to variable logical/arithmetic shift by signedness."
+    },
+    "pointer_dereference_caps_by_width": {
+      "16": {
+        "details": "EA add; end-address/bounds comparison and trap select; split word index/byte offset by wiring; up to two free 256-bit oracle reads; charged funnel shift/extract; signed or zero extension by wiring. Store uses up to two reads, shifted masks/payload, masked merge, and up to two free oracle writes.",
+        "load_signed": 14010,
+        "load_unsigned": 14010,
+        "oracle_reads_max": 2,
+        "oracle_writes_max": 2,
+        "store": 28303
+      },
+      "32": {
+        "details": "EA add; end-address/bounds comparison and trap select; split word index/byte offset by wiring; up to two free 256-bit oracle reads; charged funnel shift/extract; signed or zero extension by wiring. Store uses up to two reads, shifted masks/payload, masked merge, and up to two free oracle writes.",
+        "load_signed": 14010,
+        "load_unsigned": 14010,
+        "oracle_reads_max": 2,
+        "oracle_writes_max": 2,
+        "store": 28303
+      },
+      "64": {
+        "details": "EA add; end-address/bounds comparison and trap select; split word index/byte offset by wiring; up to two free 256-bit oracle reads; charged funnel shift/extract; signed or zero extension by wiring. Store uses up to two reads, shifted masks/payload, masked merge, and up to two free oracle writes.",
+        "load_signed": 14010,
+        "load_unsigned": 14010,
+        "oracle_reads_max": 2,
+        "oracle_writes_max": 2,
+        "store": 28303
+      },
+      "8": {
+        "details": "EA add; end-address/bounds comparison and trap select; split word index/byte offset by wiring; up to two free 256-bit oracle reads; charged funnel shift/extract; signed or zero extension by wiring. Store uses up to two reads, shifted masks/payload, masked merge, and up to two free oracle writes.",
+        "load_signed": 14010,
+        "load_unsigned": 14010,
+        "oracle_reads_max": 2,
+        "oracle_writes_max": 2,
+        "store": 28303
+      }
+    },
+    "widths": [
+      8,
+      16,
+      32,
+      64
+    ]
+  },
+  "full_product_caps": {
+    "24x24_to_48": 3264,
+    "53x53_to_106": 16430
+  },
+  "gate_basis": "One per two-input AND or XOR; OR is De Morgan at one AND; complements, constants, fixed wiring and fanout are free.",
+  "gate_ram_model": {
+    "id": "gate-ram-256-supplied-address-oracle-v1",
+    "oracle": "A 256-bit word read or write at an already supplied word address is ideal and costs zero gates. Address calculation, bounds/traps, selection, alignment, extraction, masking, merge and control are charged.",
+    "word_bits": 256
+  },
+  "generator": {
+    "path": "scripts/reference_operation_gate_caps_v6.py",
+    "semantic_reference": "the same counted_float_lowering_v6 branch-free program object executes semantics and accumulates every published primitive cap",
+    "vector_seed": 20261123,
+    "vectors_per_format": 256
+  },
+  "id": "hashsmash-operation-gate-caps-v6",
+  "integer_caps_by_width": {
+    "106": {
+      "add": 524,
+      "and": 106,
+      "clz": 546,
+      "ctz": 546,
+      "equal": 211,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 66256,
+      "not": 0,
+      "not_equal": 211,
+      "or": 106,
+      "popcount": 703,
+      "select": 318,
+      "signed_compare": 423,
+      "signed_divide": 136409,
+      "signed_remainder": 136409,
+      "subtract": 524,
+      "unsigned_compare": 421,
+      "unsigned_divide": 134089,
+      "unsigned_remainder": 134089,
+      "variable_arithmetic_shift": 2557,
+      "variable_logical_shift": 2239,
+      "variable_rotate": 2226,
+      "wrap": 0,
+      "xor": 106
+    },
+    "11": {
+      "add": 49,
+      "and": 11,
+      "clz": 36,
+      "ctz": 36,
+      "equal": 21,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 611,
+      "not": 0,
+      "not_equal": 21,
+      "or": 11,
+      "popcount": 53,
+      "select": 33,
+      "signed_compare": 43,
+      "signed_divide": 1604,
+      "signed_remainder": 1604,
+      "subtract": 49,
+      "unsigned_compare": 41,
+      "unsigned_divide": 1374,
+      "unsigned_remainder": 1374,
+      "variable_arithmetic_shift": 172,
+      "variable_logical_shift": 139,
+      "variable_rotate": 132,
+      "wrap": 0,
+      "xor": 11
+    },
+    "110": {
+      "add": 544,
+      "and": 110,
+      "clz": 573,
+      "ctz": 573,
+      "equal": 219,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 71396,
+      "not": 0,
+      "not_equal": 219,
+      "or": 110,
+      "popcount": 729,
+      "select": 330,
+      "signed_compare": 439,
+      "signed_divide": 146837,
+      "signed_remainder": 146837,
+      "subtract": 544,
+      "unsigned_compare": 437,
+      "unsigned_divide": 144429,
+      "unsigned_remainder": 144429,
+      "variable_arithmetic_shift": 2653,
+      "variable_logical_shift": 2323,
+      "variable_rotate": 2310,
+      "wrap": 0,
+      "xor": 110
+    },
+    "112": {
+      "add": 554,
+      "and": 112,
+      "clz": 586,
+      "ctz": 586,
+      "equal": 223,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 74038,
+      "not": 0,
+      "not_equal": 223,
+      "or": 112,
+      "popcount": 741,
+      "select": 336,
+      "signed_compare": 447,
+      "signed_divide": 152195,
+      "signed_remainder": 152195,
+      "subtract": 554,
+      "unsigned_compare": 445,
+      "unsigned_divide": 149743,
+      "unsigned_remainder": 149743,
+      "variable_arithmetic_shift": 2701,
+      "variable_logical_shift": 2365,
+      "variable_rotate": 2352,
+      "wrap": 0,
+      "xor": 112
+    },
+    "128": {
+      "add": 634,
+      "and": 128,
+      "clz": 695,
+      "ctz": 695,
+      "equal": 255,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 96902,
+      "not": 0,
+      "not_equal": 255,
+      "or": 128,
+      "popcount": 854,
+      "select": 384,
+      "signed_compare": 511,
+      "signed_divide": 198515,
+      "signed_remainder": 198515,
+      "subtract": 634,
+      "unsigned_compare": 509,
+      "unsigned_divide": 195711,
+      "unsigned_remainder": 195711,
+      "variable_arithmetic_shift": 3085,
+      "variable_logical_shift": 2701,
+      "variable_rotate": 2688,
+      "wrap": 0,
+      "xor": 128
+    },
+    "16": {
+      "add": 74,
+      "and": 16,
+      "clz": 58,
+      "ctz": 58,
+      "equal": 31,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 1366,
+      "not": 0,
+      "not_equal": 31,
+      "or": 16,
+      "popcount": 85,
+      "select": 48,
+      "signed_compare": 63,
+      "signed_divide": 3299,
+      "signed_remainder": 3299,
+      "subtract": 74,
+      "unsigned_compare": 61,
+      "unsigned_divide": 2959,
+      "unsigned_remainder": 2959,
+      "variable_arithmetic_shift": 247,
+      "variable_logical_shift": 199,
+      "variable_rotate": 192,
+      "wrap": 0,
+      "xor": 16
+    },
+    "24": {
+      "add": 114,
+      "and": 24,
+      "clz": 95,
+      "ctz": 95,
+      "equal": 47,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 3198,
+      "not": 0,
+      "not_equal": 47,
+      "or": 24,
+      "popcount": 137,
+      "select": 72,
+      "signed_compare": 95,
+      "signed_divide": 7259,
+      "signed_remainder": 7259,
+      "subtract": 114,
+      "unsigned_compare": 93,
+      "unsigned_divide": 6743,
+      "unsigned_remainder": 6743,
+      "variable_arithmetic_shift": 441,
+      "variable_logical_shift": 369,
+      "variable_rotate": 360,
+      "wrap": 0,
+      "xor": 24
+    },
+    "25": {
+      "add": 119,
+      "and": 25,
+      "clz": 100,
+      "ctz": 100,
+      "equal": 49,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 3481,
+      "not": 0,
+      "not_equal": 49,
+      "or": 25,
+      "popcount": 146,
+      "select": 75,
+      "signed_compare": 99,
+      "signed_divide": 7862,
+      "signed_remainder": 7862,
+      "subtract": 119,
+      "unsigned_compare": 97,
+      "unsigned_divide": 7324,
+      "unsigned_remainder": 7324,
+      "variable_arithmetic_shift": 459,
+      "variable_logical_shift": 384,
+      "variable_rotate": 375,
+      "wrap": 0,
+      "xor": 25
+    },
+    "256": {
+      "add": 1274,
+      "and": 256,
+      "clz": 1526,
+      "ctz": 1526,
+      "equal": 511,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 390406,
+      "not": 0,
+      "not_equal": 511,
+      "or": 256,
+      "popcount": 1745,
+      "select": 768,
+      "signed_compare": 1021,
+      "signed_divide": 790259,
+      "signed_remainder": 790259,
+      "subtract": 1274,
+      "unsigned_compare": 1021,
+      "unsigned_divide": 784639,
+      "unsigned_remainder": 784639,
+      "variable_arithmetic_shift": 6375,
+      "variable_logical_shift": 6137,
+      "variable_rotate": 6144,
+      "wrap": 0,
+      "xor": 256
+    },
+    "28": {
+      "add": 134,
+      "and": 28,
+      "clz": 116,
+      "ctz": 116,
+      "equal": 55,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 4402,
+      "not": 0,
+      "not_equal": 55,
+      "or": 28,
+      "popcount": 163,
+      "select": 84,
+      "signed_compare": 111,
+      "signed_divide": 9815,
+      "signed_remainder": 9815,
+      "subtract": 134,
+      "unsigned_compare": 109,
+      "unsigned_divide": 9211,
+      "unsigned_remainder": 9211,
+      "variable_arithmetic_shift": 513,
+      "variable_logical_shift": 429,
+      "variable_rotate": 420,
+      "wrap": 0,
+      "xor": 28
+    },
+    "32": {
+      "add": 154,
+      "and": 32,
+      "clz": 137,
+      "ctz": 137,
+      "equal": 63,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 5798,
+      "not": 0,
+      "not_equal": 63,
+      "or": 32,
+      "popcount": 192,
+      "select": 96,
+      "signed_compare": 127,
+      "signed_divide": 12755,
+      "signed_remainder": 12755,
+      "subtract": 154,
+      "unsigned_compare": 125,
+      "unsigned_divide": 12063,
+      "unsigned_remainder": 12063,
+      "variable_arithmetic_shift": 585,
+      "variable_logical_shift": 489,
+      "variable_rotate": 480,
+      "wrap": 0,
+      "xor": 32
+    },
+    "52": {
+      "add": 254,
+      "and": 52,
+      "clz": 239,
+      "ctz": 239,
+      "equal": 103,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 15658,
+      "not": 0,
+      "not_equal": 103,
+      "or": 52,
+      "popcount": 328,
+      "select": 156,
+      "signed_compare": 207,
+      "signed_divide": 33215,
+      "signed_remainder": 33215,
+      "subtract": 254,
+      "unsigned_compare": 205,
+      "unsigned_divide": 32083,
+      "unsigned_remainder": 32083,
+      "variable_arithmetic_shift": 1103,
+      "variable_logical_shift": 947,
+      "variable_rotate": 936,
+      "wrap": 0,
+      "xor": 52
+    },
+    "53": {
+      "add": 259,
+      "and": 53,
+      "clz": 245,
+      "ctz": 245,
+      "equal": 105,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 16277,
+      "not": 0,
+      "not_equal": 105,
+      "or": 53,
+      "popcount": 337,
+      "select": 159,
+      "signed_compare": 211,
+      "signed_divide": 34490,
+      "signed_remainder": 34490,
+      "subtract": 259,
+      "unsigned_compare": 209,
+      "unsigned_divide": 33336,
+      "unsigned_remainder": 33336,
+      "variable_arithmetic_shift": 1124,
+      "variable_logical_shift": 965,
+      "variable_rotate": 954,
+      "wrap": 0,
+      "xor": 53
+    },
+    "54": {
+      "add": 264,
+      "and": 54,
+      "clz": 251,
+      "ctz": 251,
+      "equal": 107,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 16908,
+      "not": 0,
+      "not_equal": 107,
+      "or": 54,
+      "popcount": 342,
+      "select": 162,
+      "signed_compare": 215,
+      "signed_divide": 35789,
+      "signed_remainder": 35789,
+      "subtract": 264,
+      "unsigned_compare": 213,
+      "unsigned_divide": 34613,
+      "unsigned_remainder": 34613,
+      "variable_arithmetic_shift": 1145,
+      "variable_logical_shift": 983,
+      "variable_rotate": 972,
+      "wrap": 0,
+      "xor": 54
+    },
+    "55": {
+      "add": 269,
+      "and": 55,
+      "clz": 258,
+      "ctz": 258,
+      "equal": 109,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 17551,
+      "not": 0,
+      "not_equal": 109,
+      "or": 55,
+      "popcount": 349,
+      "select": 165,
+      "signed_compare": 219,
+      "signed_divide": 37112,
+      "signed_remainder": 37112,
+      "subtract": 269,
+      "unsigned_compare": 217,
+      "unsigned_divide": 35914,
+      "unsigned_remainder": 35914,
+      "variable_arithmetic_shift": 1166,
+      "variable_logical_shift": 1001,
+      "variable_rotate": 990,
+      "wrap": 0,
+      "xor": 55
+    },
+    "56": {
+      "add": 274,
+      "and": 56,
+      "clz": 263,
+      "ctz": 263,
+      "equal": 111,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 18206,
+      "not": 0,
+      "not_equal": 111,
+      "or": 56,
+      "popcount": 354,
+      "select": 168,
+      "signed_compare": 223,
+      "signed_divide": 38459,
+      "signed_remainder": 38459,
+      "subtract": 274,
+      "unsigned_compare": 221,
+      "unsigned_divide": 37239,
+      "unsigned_remainder": 37239,
+      "variable_arithmetic_shift": 1187,
+      "variable_logical_shift": 1019,
+      "variable_rotate": 1008,
+      "wrap": 0,
+      "xor": 56
+    },
+    "57": {
+      "add": 279,
+      "and": 57,
+      "clz": 269,
+      "ctz": 269,
+      "equal": 113,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 18873,
+      "not": 0,
+      "not_equal": 113,
+      "or": 57,
+      "popcount": 365,
+      "select": 171,
+      "signed_compare": 227,
+      "signed_divide": 39830,
+      "signed_remainder": 39830,
+      "subtract": 279,
+      "unsigned_compare": 225,
+      "unsigned_divide": 38588,
+      "unsigned_remainder": 38588,
+      "variable_arithmetic_shift": 1208,
+      "variable_logical_shift": 1037,
+      "variable_rotate": 1026,
+      "wrap": 0,
+      "xor": 57
+    },
+    "64": {
+      "add": 314,
+      "and": 64,
+      "clz": 312,
+      "ctz": 312,
+      "equal": 127,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 23878,
+      "not": 0,
+      "not_equal": 127,
+      "or": 64,
+      "popcount": 411,
+      "select": 192,
+      "signed_compare": 255,
+      "signed_divide": 50099,
+      "signed_remainder": 50099,
+      "subtract": 314,
+      "unsigned_compare": 253,
+      "unsigned_divide": 48703,
+      "unsigned_remainder": 48703,
+      "variable_arithmetic_shift": 1355,
+      "variable_logical_shift": 1163,
+      "variable_rotate": 1152,
+      "wrap": 0,
+      "xor": 64
+    },
+    "7": {
+      "add": 29,
+      "and": 7,
+      "clz": 21,
+      "ctz": 21,
+      "equal": 13,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 223,
+      "not": 0,
+      "not_equal": 13,
+      "or": 7,
+      "popcount": 26,
+      "select": 21,
+      "signed_compare": 27,
+      "signed_divide": 680,
+      "signed_remainder": 680,
+      "subtract": 29,
+      "unsigned_compare": 25,
+      "unsigned_divide": 538,
+      "unsigned_remainder": 538,
+      "variable_arithmetic_shift": 89,
+      "variable_logical_shift": 68,
+      "variable_rotate": 63,
+      "wrap": 0,
+      "xor": 7
+    },
+    "8": {
+      "add": 34,
+      "and": 8,
+      "clz": 23,
+      "ctz": 23,
+      "equal": 15,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 302,
+      "not": 0,
+      "not_equal": 15,
+      "or": 8,
+      "popcount": 34,
+      "select": 24,
+      "signed_compare": 31,
+      "signed_divide": 875,
+      "signed_remainder": 875,
+      "subtract": 34,
+      "unsigned_compare": 29,
+      "unsigned_divide": 711,
+      "unsigned_remainder": 711,
+      "variable_arithmetic_shift": 101,
+      "variable_logical_shift": 77,
+      "variable_rotate": 72,
+      "wrap": 0,
+      "xor": 8
+    }
+  },
+  "lowering_principle": "Each cap is an exhibited upper bound for a valid implementation with the same finite semantics, not emitted-code cost or a minimum.",
+  "version": 6,
+  "wasm": {
+    "bulk_memory": {
+      "formula": "fixed + ceil(n/32)*per_word + at most two head/tail partial RMW terms when n is source-bounded; otherwise substitute M.",
+      "instances": {
+        "65536": {
+          "copy_fixed_cap": 2529,
+          "copy_per_word_cap": 13280,
+          "declared_maximum_bytes": 65536,
+          "fill_fixed_cap": 3399,
+          "fill_per_word_cap": 471,
+          "head_tail_partial_rmw_cap_each": 13769,
+          "maximum_word_iterations": 2048,
+          "memory_copy_cap": 27227507,
+          "memory_fill_cap": 995545,
+          "parameter": "M",
+          "semantics": "Bounds/traps and overlap direction are selected once. fill broadcasts the byte once, directly writes body words, and masked-RMWs at most two partial words. copy computes the source/destination byte-offset delta once, then each destination word reads at most two source words and uses one fixed-amount funnel shift; body words are direct writes and at most two partial words use masked RMW. Use ceil(n/32) when n is source-bounded, otherwise ceil(M/32).",
+          "superseded_byte_loop": {
+            "memory_copy_cap": 2822179143,
+            "status": "documented alternative; not used as the organizer cap"
+          },
+          "word_bytes": 32
+        }
+      }
+    },
+    "control": {
+      "block": 0,
+      "br_table_per_target_bit": 192,
+      "branch": 192,
+      "branch_if": 192,
+      "call_indirect_table_bounds_type_and_dispatch": 380,
+      "call_overhead": 192,
+      "callee_bodies": "charged separately",
+      "drop": 0,
+      "end": 0,
+      "loop": 0,
+      "nop": 0,
+      "return": 192,
+      "select_i32": 96,
+      "select_i64": 192,
+      "table_get_set": 471
+    },
+    "floating_point": {
+      "formats": {
+        "f32": {
+          "comparison_caps": {
+            "eq": {
+              "cap": 649,
+              "path_independent": true,
+              "trace": [
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            },
+            "ge": {
+              "cap": 649,
+              "path_independent": true,
+              "trace": [
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            },
+            "gt": {
+              "cap": 649,
+              "path_independent": true,
+              "trace": [
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            },
+            "le": {
+              "cap": 649,
+              "path_independent": true,
+              "trace": [
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            },
+            "lt": {
+              "cap": 649,
+              "path_independent": true,
+              "trace": [
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            },
+            "ne": {
+              "cap": 649,
+              "path_independent": true,
+              "trace": [
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  8,
+                  "equal",
+                  15
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  23,
+                  "equal",
+                  45
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  32,
+                  "equal",
+                  63
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  32,
+                  "unsigned_compare",
+                  125
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            }
+          },
+          "simple_caps": {
+            "abs": {
+              "cap": 32,
+              "path_independent": true,
+              "trace": [
+                [
+                  32,
+                  "and",
+                  32
+                ]
+              ]
+            },
+            "copysign": {
+              "cap": 96,
+              "path_independent": true,
+              "trace": [
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  32,
+                  "and",
+                  32
+                ],
+                [
+                  32,
+                  "or",
+                  32
+                ]
+              ]
+            },
+            "neg": {
+              "cap": 32,
+              "path_independent": true,
+              "trace": [
+                [
+                  32,
+                  "xor",
+                  32
+                ]
+              ]
+            },
+            "reinterpret_same_width": {
+              "cap": 0,
+              "path_independent": true,
+              "trace": []
+            }
+          },
+          "width": 32
+        },
+        "f64": {
+          "comparison_caps": {
+            "eq": {
+              "cap": 1289,
+              "path_independent": true,
+              "trace": [
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            },
+            "ge": {
+              "cap": 1289,
+              "path_independent": true,
+              "trace": [
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            },
+            "gt": {
+              "cap": 1289,
+              "path_independent": true,
+              "trace": [
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            },
+            "le": {
+              "cap": 1289,
+              "path_independent": true,
+              "trace": [
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            },
+            "lt": {
+              "cap": 1289,
+              "path_independent": true,
+              "trace": [
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            },
+            "ne": {
+              "cap": 1289,
+              "path_independent": true,
+              "trace": [
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  11,
+                  "equal",
+                  21
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  52,
+                  "equal",
+                  103
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  64,
+                  "equal",
+                  127
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  64,
+                  "unsigned_compare",
+                  253
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "select",
+                  3
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "and",
+                  1
+                ],
+                [
+                  1,
+                  "xor",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ],
+                [
+                  1,
+                  "or",
+                  1
+                ]
+              ]
+            }
+          },
+          "simple_caps": {
+            "abs": {
+              "cap": 64,
+              "path_independent": true,
+              "trace": [
+                [
+                  64,
+                  "and",
+                  64
+                ]
+              ]
+            },
+            "copysign": {
+              "cap": 192,
+              "path_independent": true,
+              "trace": [
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  64,
+                  "and",
+                  64
+                ],
+                [
+                  64,
+                  "or",
+                  64
+                ]
+              ]
+            },
+            "neg": {
+              "cap": 64,
+              "path_independent": true,
+              "trace": [
+                [
+                  64,
+                  "xor",
+                  64
+                ]
+              ]
+            },
+            "reinterpret_same_width": {
+              "cap": 0,
+              "path_independent": true,
+              "trace": []
+            }
+          },
+          "width": 64
+        }
+      },
+      "method": "counted branch-free primitive programs",
+      "uncapped_operations": [
+        "add",
+        "sub",
+        "mul",
+        "div",
+        "sqrt",
+        "min",
+        "max",
+        "ceil",
+        "floor",
+        "trunc",
+        "nearest",
+        "promote_f32_to_f64",
+        "demote_f64_to_f32",
+        "i32.trunc_f32_s/u",
+        "i32.trunc_f64_s/u",
+        "i64.trunc_f32_s/u",
+        "i64.trunc_f64_s/u",
+        "i32.trunc_sat_f32_s/u",
+        "i32.trunc_sat_f64_s/u",
+        "i64.trunc_sat_f32_s/u",
+        "i64.trunc_sat_f64_s/u",
+        "f32.convert_i32_s/u",
+        "f32.convert_i64_s/u",
+        "f64.convert_i32_s/u",
+        "f64.convert_i64_s/u"
+      ],
+      "uncapped_rule": "must use another exhibited lowering or force null"
+    },
+    "maximum_integer_or_control_cap_excluding_bulk_and_float": 50099,
+    "memory_access_caps_by_width": {
+      "16": {
+        "details": "EA add; end-address/bounds comparison and trap select; split word index/byte offset by wiring; up to two free 256-bit oracle reads; charged funnel shift/extract; signed or zero extension by wiring. Store uses up to two reads, shifted masks/payload, masked merge, and up to two free oracle writes.",
+        "load_signed": 14010,
+        "load_unsigned": 14010,
+        "oracle_reads_max": 2,
+        "oracle_writes_max": 2,
+        "store": 28303
+      },
+      "32": {
+        "details": "EA add; end-address/bounds comparison and trap select; split word index/byte offset by wiring; up to two free 256-bit oracle reads; charged funnel shift/extract; signed or zero extension by wiring. Store uses up to two reads, shifted masks/payload, masked merge, and up to two free oracle writes.",
+        "load_signed": 14010,
+        "load_unsigned": 14010,
+        "oracle_reads_max": 2,
+        "oracle_writes_max": 2,
+        "store": 28303
+      },
+      "64": {
+        "details": "EA add; end-address/bounds comparison and trap select; split word index/byte offset by wiring; up to two free 256-bit oracle reads; charged funnel shift/extract; signed or zero extension by wiring. Store uses up to two reads, shifted masks/payload, masked merge, and up to two free oracle writes.",
+        "load_signed": 14010,
+        "load_unsigned": 14010,
+        "oracle_reads_max": 2,
+        "oracle_writes_max": 2,
+        "store": 28303
+      },
+      "8": {
+        "details": "EA add; end-address/bounds comparison and trap select; split word index/byte offset by wiring; up to two free 256-bit oracle reads; charged funnel shift/extract; signed or zero extension by wiring. Store uses up to two reads, shifted masks/payload, masked merge, and up to two free oracle writes.",
+        "load_signed": 14010,
+        "load_unsigned": 14010,
+        "oracle_reads_max": 2,
+        "oracle_writes_max": 2,
+        "store": 28303
+      }
+    },
+    "operation_coverage": {
+      "control_reference_table": "unreachable/trap, nop, block, loop, if/else/end, br/br_if/br_table, return, call/call_indirect, drop, select, local/global, table get/set, memory size/grow/copy/fill/init, data.drop, ref.null/ref.is_null/ref.func.",
+      "floating": {
+        "capped": "f32/f64 eq/ne/lt/le/gt/ge, abs, neg, copysign, and same-width reinterpret map to counted_floating formats",
+        "rule": "must use another exhibited lowering or force null",
+        "uncapped": [
+          "add",
+          "sub",
+          "mul",
+          "div",
+          "sqrt",
+          "min",
+          "max",
+          "ceil",
+          "floor",
+          "trunc",
+          "nearest",
+          "promote_f32_to_f64",
+          "demote_f64_to_f32",
+          "i32.trunc_f32_s/u",
+          "i32.trunc_f64_s/u",
+          "i64.trunc_f32_s/u",
+          "i64.trunc_f64_s/u",
+          "i32.trunc_sat_f32_s/u",
+          "i32.trunc_sat_f64_s/u",
+          "i64.trunc_sat_f32_s/u",
+          "i64.trunc_sat_f64_s/u",
+          "f32.convert_i32_s/u",
+          "f32.convert_i64_s/u",
+          "f64.convert_i32_s/u",
+          "f64.convert_i64_s/u"
+        ]
+      },
+      "integer": "i32/i64 const; add/sub/mul; signed/unsigned div/rem; and/or/xor; shl/shr/rotl/rotr; clz/ctz/popcnt; eqz; eq/ne and signed/unsigned relations; wrap/extend and sign-extension instructions map to the matching integer_caps_by_width entry.",
+      "memory": "Every load/store width maps to wasm.memory_access_caps_by_width."
+    },
+    "reference_table_memory_data": {
+      "data.drop": {
+        "cap": 0,
+        "semantics": "metadata state update under supplied instance state"
+      },
+      "elem.drop": {
+        "cap": 0
+      },
+      "memory.grow": {
+        "cap": null,
+        "semantics": "uncapped dynamic allocation and failure behavior"
+      },
+      "memory.init": {
+        "cap": null,
+        "semantics": "use a separately exhibited bounded bulk construction or force null"
+      },
+      "memory.size": {
+        "cap": 0,
+        "semantics": "return supplied current page count"
+      },
+      "ref.func": {
+        "cap": 0
+      },
+      "ref.is_null": {
+        "cap": 127
+      },
+      "ref.null": {
+        "cap": 0
+      },
+      "table.copy": {
+        "cap": null
+      },
+      "table.fill": {
+        "cap": null
+      },
+      "table.get": {
+        "cap": 471
+      },
+      "table.grow": {
+        "cap": null
+      },
+      "table.init": {
+        "cap": null
+      },
+      "table.set": {
+        "cap": 471
+      },
+      "table.size": {
+        "cap": 0
+      }
+    },
+    "unmapped_rule": "An instruction or semantic case not explicitly mapped has no cap and therefore forces null unless a separate exhibited lowering is cited."
+  }
+}

@@ -163,6 +163,7 @@ class OpenRouterConfig:
 class ReviewResult:
     review: dict[str, Any]
     provenance: dict[str, Any]
+    parsed_review: dict[str, Any] | None = None
 
 
 class ReviewClient(Protocol):

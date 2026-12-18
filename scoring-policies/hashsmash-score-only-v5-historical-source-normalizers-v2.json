@@ -1,0 +1,75 @@
+{
+  "id": "hashsmash-score-only-v5-historical-source-normalizers-v2",
+  "version": 2,
+  "source_cost_model_id": "collision-frontier-v5",
+  "source_time_unit": "target-compressions",
+  "operation_weight_rule": {
+    "target_compression": 1,
+    "word_operation": "1/source_reference_operation_cost"
+  },
+  "production_evaluator_revisions": [
+    {
+      "commit": "599dd143fa7432605cbc43fb8f5044d029775099",
+      "tree": "74c87346c8c1e11bb0b164ae3b865b0a836de342"
+    },
+    {
+      "commit": "4ae50b1f4dcc5e0504430e5ba47077b4657575e8",
+      "tree": "24628e05887a67beca31511aed52d0919acbc4c5"
+    }
+  ],
+  "trusted_source_identities": {
+    "cost-models/collision-frontier-v5.json": "c61fd9be95f5bc39e850e0506d5346299a72d52e45e02f7eab07ff8f5b26af29",
+    "scripts/reference_operation_costs.py": "bd49175d6dd92878e6d0f7d2c089498cc17c2c1faf27831a67cf968624c43d35",
+    "verifier/hash_functions.py": "e6dd2fb841295968ed3f6a431c904ddace254ec35ea084251055376906e3f8d2",
+    "verifier/keccak.py": "95ce77dff0476301c05057e01296f3e3507c4926423257540cfc3e5fd36ee0ae",
+    "verifier/blake3.py": "bf67aca295b45b06621891d9219c71166e5855b1afd0464a87d1dbb1314f0237"
+  },
+  "authentication": "Both production evaluator revisions contain byte-identical trusted source files. Costs are reproduced by parameterizing those trusted reference cores; participant code is never executed.",
+  "entries": {
+    "blake3-r3": {"source_reference_operation_cost": 638},
+    "sha256-r39": {"source_reference_operation_cost": 2812},
+    "sha256-r40": {"source_reference_operation_cost": 2896},
+    "sha256-r41": {"source_reference_operation_cost": 2980},
+    "sha256-r42": {"source_reference_operation_cost": 3064},
+    "sha256-r43": {"source_reference_operation_cost": 3148},
+    "sha256-r44": {"source_reference_operation_cost": 3232},
+    "sha256-r45": {"source_reference_operation_cost": 3316},
+    "sha256-r46": {"source_reference_operation_cost": 3400},
+    "sha256-r47": {"source_reference_operation_cost": 3484},
+    "sha256-r48": {"source_reference_operation_cost": 3568},
+    "sha256-r49": {"source_reference_operation_cost": 3652},
+    "sha256-r50": {"source_reference_operation_cost": 3736},
+    "sha256-r51": {"source_reference_operation_cost": 3820},
+    "sha256-r52": {"source_reference_operation_cost": 3904},
+    "sha256-r53": {"source_reference_operation_cost": 3988},
+    "sha256-r54": {"source_reference_operation_cost": 4072},
+    "sha256-r55": {"source_reference_operation_cost": 4156},
+    "sha256-r56": {"source_reference_operation_cost": 4240},
+    "sha256-r57": {"source_reference_operation_cost": 4324},
+    "sha256-r58": {"source_reference_operation_cost": 4408},
+    "sha256-r59": {"source_reference_operation_cost": 4492},
+    "sha256-r60": {"source_reference_operation_cost": 4576},
+    "sha256-r61": {"source_reference_operation_cost": 4660},
+    "sha256-r62": {"source_reference_operation_cost": 4744},
+    "sha256-r63": {"source_reference_operation_cost": 4828},
+    "sha256-r64": {"source_reference_operation_cost": 4912},
+    "sha3-256-r7": {"source_reference_operation_cost": 1897},
+    "sha3-256-r8": {"source_reference_operation_cost": 2168},
+    "sha3-256-r9": {"source_reference_operation_cost": 2439},
+    "sha3-256-r10": {"source_reference_operation_cost": 2710},
+    "sha3-256-r11": {"source_reference_operation_cost": 2981},
+    "sha3-256-r12": {"source_reference_operation_cost": 3252},
+    "sha3-256-r13": {"source_reference_operation_cost": 3523},
+    "sha3-256-r14": {"source_reference_operation_cost": 3794},
+    "sha3-256-r15": {"source_reference_operation_cost": 4065},
+    "sha3-256-r16": {"source_reference_operation_cost": 4336},
+    "sha3-256-r17": {"source_reference_operation_cost": 4607},
+    "sha3-256-r18": {"source_reference_operation_cost": 4878},
+    "sha3-256-r19": {"source_reference_operation_cost": 5149},
+    "sha3-256-r20": {"source_reference_operation_cost": 5420},
+    "sha3-256-r21": {"source_reference_operation_cost": 5691},
+    "sha3-256-r22": {"source_reference_operation_cost": 5962},
+    "sha3-256-r23": {"source_reference_operation_cost": 6233},
+    "sha3-256-r24": {"source_reference_operation_cost": 6504}
+  }
+}

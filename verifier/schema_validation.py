@@ -79,8 +79,14 @@ def _exact_string(value: Any, expected: str, path: str) -> None:
 
 
 def validate_claim(value: Any, *, track: LaneTrack) -> dict[str, Any]:
-    """Validate and return a claim conforming to claim-frontier-v3.schema.json."""
+    """Validate and return a claim conforming to claim-frontier-v3.schema.json.
 
+    A gate-ledger track (Pareto policy hashsmash-gate-ledger-v1-retained-v1) instead
+    requires pareto/schemas/claim-gate-ledger-v1.json: schema_version 4, gate-model
+    time units and the required gate-ledger.json declaration.
+    """
+
+    gate_ledger = getattr(track, "gate_ledger", False) is True
     claim = _object(
         value,
         "$",
@@ -94,9 +100,13 @@ def validate_claim(value: Any, *, track: LaneTrack) -> dict[str, Any]:
             "baseline_improved",
             "submission_state", "lane", "heuristics",
         },
-        {"certificate_manifest", "experiment_manifest"},
+        {"certificate_manifest", "experiment_manifest"} | ({"gate_ledger"} if gate_ledger else set()),
     )
-    _exact_integer(claim["schema_version"], 3, "$.schema_version")
+    _exact_integer(claim["schema_version"], 4 if gate_ledger else 3, "$.schema_version")
+    if gate_ledger and claim["submission_state"] == "ready" and "gate_ledger" not in claim:
+        _fail("$.gate_ledger", "is required for a ready submission")
+    if "gate_ledger" in claim:
+        _exact_string(claim["gate_ledger"], "gate-ledger.json", "$.gate_ledger")
     _exact_string(claim["target_profile"], track.profile_id, "$.target_profile")
     _exact_string(claim["attack_class"], ATTACK_CLASS, "$.attack_class")
     _exact_integer(claim["rounds"], track.rounds, "$.rounds")
@@ -117,7 +127,9 @@ def validate_claim(value: Any, *, track: LaneTrack) -> dict[str, Any]:
         {"data_log2"},
     )
     _number(costs["time_log2"], "$.claim.time_log2", minimum=0)
-    _exact_string(costs["time_unit"], "target-compressions", "$.claim.time_unit")
+    _exact_string(costs["time_unit"],
+                  "canonical-complete-hash-equivalents" if gate_ledger else "target-compressions",
+                  "$.claim.time_unit")
     _number(costs["memory_log2_bytes"], "$.claim.memory_log2_bytes", minimum=0)
     # Legacy metadata is optional; retain its shape checks without inventing a value.
     if "data_log2" in costs:

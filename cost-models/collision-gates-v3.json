@@ -1,0 +1,16 @@
+{
+  "id": "collision-gates-v3",
+  "version": 3,
+  "reference_model": "collision-gates-v2",
+  "computation_model": "Classical probabilistic Boolean circuits. Two-input AND and XOR gates cost one. Complemented wires, constants, fixed wiring and fanout are free. Charge data-dependent memory selection and updates, including in precomputed tables. The worked canonical complete-hash denominators and target-compression numerators are inherited from collision-gates-v2.",
+  "addressed_memory": {
+    "table": "addressed_memory_caps",
+    "region": "M = 2^address_bits indexable aligned 256-bit words, using a proven in-range index. For non-power-of-two regions pad to the next power of two. Include every possible word for the row and show any address mapping or narrower index in the proof.",
+    "width": "w = 256 unless the proof bounds the bits needed by a read or updated by a write. Charge address formation, bounds, alignment, variable masks and any other control not included in the primitive separately.",
+    "read": "3*w*(M-1) for an aligned read, including input-dependent reads from fixed tables",
+    "write": "2*(M-1)+3*w*M for an aligned write with a word enable, including updates to RAM",
+    "dereferences": "Apply the same read/write charges to all word accesses in the published signed load, unsigned load and store lowerings.",
+    "bulk": "Apply the same read/write charges to all accesses in the published memory32 copy and fill lowerings at a proven max_bytes. Price other bulk operations through a supported lowering.",
+    "alternatives": "A fully exhibited and counted equivalent circuit may replace the fallback. A fixed-address read or unconditional fixed-address copy to a fixed destination can use wiring. Neutral K and the historical cap entries cannot price addressed memory."
+  }
+}

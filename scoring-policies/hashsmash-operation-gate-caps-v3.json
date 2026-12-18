@@ -1,0 +1,656 @@
+{
+  "c_fixed_width_operators": {
+    "function_calls": "No per-call body cap exists for library/user functions. Charge an exhibited body or stated lowering; otherwise that work is uncapped.",
+    "mapping": "Built-in fixed-width integer operators use integer_caps_by_width at the promoted semantic width; casts use extend/wrap. Floating operators use the matching constructive IEEE cap.",
+    "widths": [
+      8,
+      16,
+      32,
+      64
+    ]
+  },
+  "gate_basis": "One per two-input AND or XOR; complements, constants, wiring and fanout are free.",
+  "generator": {
+    "path": "scripts/reference_operation_gate_caps_v3.py",
+    "vector_seed": 20261123,
+    "vectors_per_width": 32
+  },
+  "id": "hashsmash-operation-gate-caps-v3",
+  "integer_caps_by_width": {
+    "16": {
+      "add": 74,
+      "and": 16,
+      "clz": 58,
+      "ctz": 58,
+      "equal": 31,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 1366,
+      "not": 0,
+      "not_equal": 31,
+      "or": 16,
+      "popcount": 85,
+      "select": 48,
+      "signed_compare": 63,
+      "signed_divide": 3299,
+      "signed_remainder": 3299,
+      "subtract": 74,
+      "unsigned_compare": 61,
+      "unsigned_divide": 2959,
+      "unsigned_remainder": 2959,
+      "variable_arithmetic_shift": 247,
+      "variable_logical_shift": 199,
+      "variable_rotate": 192,
+      "wrap": 0,
+      "xor": 16
+    },
+    "256": {
+      "add": 1274,
+      "and": 256,
+      "clz": 1526,
+      "ctz": 1526,
+      "equal": 511,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 390406,
+      "not": 0,
+      "not_equal": 511,
+      "or": 256,
+      "popcount": 1745,
+      "select": 768,
+      "signed_compare": 1021,
+      "signed_divide": 790259,
+      "signed_remainder": 790259,
+      "subtract": 1274,
+      "unsigned_compare": 1021,
+      "unsigned_divide": 784639,
+      "unsigned_remainder": 784639,
+      "variable_arithmetic_shift": 6375,
+      "variable_logical_shift": 6137,
+      "variable_rotate": 6144,
+      "wrap": 0,
+      "xor": 256
+    },
+    "32": {
+      "add": 154,
+      "and": 32,
+      "clz": 137,
+      "ctz": 137,
+      "equal": 63,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 5798,
+      "not": 0,
+      "not_equal": 63,
+      "or": 32,
+      "popcount": 192,
+      "select": 96,
+      "signed_compare": 127,
+      "signed_divide": 12755,
+      "signed_remainder": 12755,
+      "subtract": 154,
+      "unsigned_compare": 125,
+      "unsigned_divide": 12063,
+      "unsigned_remainder": 12063,
+      "variable_arithmetic_shift": 585,
+      "variable_logical_shift": 489,
+      "variable_rotate": 480,
+      "wrap": 0,
+      "xor": 32
+    },
+    "64": {
+      "add": 314,
+      "and": 64,
+      "clz": 312,
+      "ctz": 312,
+      "equal": 127,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 23878,
+      "not": 0,
+      "not_equal": 127,
+      "or": 64,
+      "popcount": 411,
+      "select": 192,
+      "signed_compare": 255,
+      "signed_divide": 50099,
+      "signed_remainder": 50099,
+      "subtract": 314,
+      "unsigned_compare": 253,
+      "unsigned_divide": 48703,
+      "unsigned_remainder": 48703,
+      "variable_arithmetic_shift": 1355,
+      "variable_logical_shift": 1163,
+      "variable_rotate": 1152,
+      "wrap": 0,
+      "xor": 64
+    },
+    "8": {
+      "add": 34,
+      "and": 8,
+      "clz": 23,
+      "ctz": 23,
+      "equal": 15,
+      "extend": 0,
+      "fixed_rotate": 0,
+      "fixed_shift": 0,
+      "load_immediate": 0,
+      "local_global_access": 0,
+      "move": 0,
+      "multiply": 302,
+      "not": 0,
+      "not_equal": 15,
+      "or": 8,
+      "popcount": 34,
+      "select": 24,
+      "signed_compare": 31,
+      "signed_divide": 875,
+      "signed_remainder": 875,
+      "subtract": 34,
+      "unsigned_compare": 29,
+      "unsigned_divide": 711,
+      "unsigned_remainder": 711,
+      "variable_arithmetic_shift": 101,
+      "variable_logical_shift": 77,
+      "variable_rotate": 72,
+      "wrap": 0,
+      "xor": 8
+    }
+  },
+  "integer_constructions": {
+    "clz_ctz": "Verified linear priority encoder with running seen bit and ceil(log2(width+1))-bit result.",
+    "popcount": "Verified balanced tree of progressively wider ripple-carry adders."
+  },
+  "legacy_word_ram_256": {
+    "maximum_cap": 6375,
+    "note": "The collision-frontier-v5 primitive caps remain exactly unchanged."
+  },
+  "lowering_principle": "Each cap is an exhibited upper bound for some valid implementation of the same finite operation, not a claim about emitted machine code and not a conjectured minimum.",
+  "unattributed_work": "Use only the maximum cap among categories that cited source permits. Do not take the maximum over the whole table when source rules categories out.",
+  "version": 3,
+  "wasm": {
+    "bulk_memory": {
+      "caps_by_declared_maximum_bytes": {
+        "65536": {
+          "declared_maximum_bytes": 65536,
+          "formula": "M*(select[8]+add[32]+wasm.control.branch); memory.grow additionally adds unsigned_compare[32]",
+          "memory_copy_or_fill_cap": 24248320,
+          "memory_grow_cap": 24248445,
+          "per_byte_cap": 370
+        }
+      },
+      "construction": "For maximum M bytes, select each output byte and charge one effective-address add and one control select per byte."
+    },
+    "control": {
+      "br_table_per_target_bit": 192,
+      "branch": 192,
+      "call_indirect_overhead": 445,
+      "call_return_overhead": 192,
+      "callee_bodies": "charged separately",
+      "local_global_access": 0,
+      "select_i32": 96,
+      "select_i64": 192
+    },
+    "floating_point": {
+      "classes": "add/subtract, multiply, divide, sqrt and conversions, including classification and IEEE exceptional-case selection",
+      "formats": {
+        "f32": {
+          "component_caps": {
+            "align": 648,
+            "mantissa_add": 154,
+            "mantissa_multiply": 5798,
+            "normalize": 660,
+            "restoring_divide": 10188,
+            "restoring_sqrt": 10125,
+            "round": 345,
+            "special_case_selects": 444,
+            "unpack_classify": 276
+          },
+          "component_formulas": {
+            "align": {
+              "formula": "unsigned_compare[8] + subtract[8] + variable_logical_shift[32] + select[32]",
+              "terms": [
+                {
+                  "label": "unsigned_compare[8]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "subtract[8]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "variable_logical_shift[32]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "select[32]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "mantissa_add": {
+              "formula": "add[32]",
+              "terms": [
+                {
+                  "label": "add[32]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "mantissa_multiply": {
+              "formula": "multiply[32]",
+              "terms": [
+                {
+                  "label": "multiply[32]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "normalize": {
+              "formula": "clz[32] + variable_logical_shift[32] + subtract[8]",
+              "terms": [
+                {
+                  "label": "clz[32]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "variable_logical_shift[32]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "subtract[8]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "restoring_divide": {
+              "formula": "27*(unsigned_compare[32] + subtract[32] + select[32]) + equal[32]",
+              "terms": [
+                {
+                  "label": "unsigned_compare[32] + subtract[32] + select[32]",
+                  "multiplier": 27
+                },
+                {
+                  "label": "equal[32]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "restoring_sqrt": {
+              "formula": "27*(unsigned_compare[32] + subtract[32] + select[32])",
+              "terms": [
+                {
+                  "label": "unsigned_compare[32] + subtract[32] + select[32]",
+                  "multiplier": 27
+                }
+              ]
+            },
+            "round": {
+              "formula": "add[32] + select[32] + or[32] + equal[32]",
+              "terms": [
+                {
+                  "label": "add[32]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "select[32]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "or[32]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "equal[32]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "special_case_selects": {
+              "formula": "4*(select[32]) + 4*(equal[8])",
+              "terms": [
+                {
+                  "label": "select[32]",
+                  "multiplier": 4
+                },
+                {
+                  "label": "equal[8]",
+                  "multiplier": 4
+                }
+              ]
+            },
+            "unpack_classify": {
+              "formula": "2*(equal[8]) + 2*(equal[32]) + select[32] + select[8]",
+              "terms": [
+                {
+                  "label": "equal[8]",
+                  "multiplier": 2
+                },
+                {
+                  "label": "equal[32]",
+                  "multiplier": 2
+                },
+                {
+                  "label": "select[32]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "select[8]",
+                  "multiplier": 1
+                }
+              ]
+            }
+          },
+          "exponent_width": 8,
+          "format": "binary32",
+          "method": "constructive analytic composition of verified integer circuit caps; not a counted floating-point circuit",
+          "operation_caps": {
+            "add_subtract": {
+              "cap": 2803,
+              "components": [
+                "unpack_classify",
+                "unpack_classify",
+                "align",
+                "mantissa_add",
+                "normalize",
+                "round",
+                "special_case_selects"
+              ],
+              "formula": "unpack_classify + unpack_classify + align + mantissa_add + normalize + round + special_case_selects"
+            },
+            "conversion": {
+              "cap": 2373,
+              "components": [
+                "unpack_classify",
+                "align",
+                "normalize",
+                "round",
+                "special_case_selects"
+              ],
+              "formula": "unpack_classify + align + normalize + round + special_case_selects"
+            },
+            "divide": {
+              "cap": 12189,
+              "components": [
+                "unpack_classify",
+                "unpack_classify",
+                "restoring_divide",
+                "normalize",
+                "round",
+                "special_case_selects"
+              ],
+              "formula": "unpack_classify + unpack_classify + restoring_divide + normalize + round + special_case_selects"
+            },
+            "multiply": {
+              "cap": 7799,
+              "components": [
+                "unpack_classify",
+                "unpack_classify",
+                "mantissa_multiply",
+                "normalize",
+                "round",
+                "special_case_selects"
+              ],
+              "formula": "unpack_classify + unpack_classify + mantissa_multiply + normalize + round + special_case_selects"
+            },
+            "sqrt": {
+              "cap": 11850,
+              "components": [
+                "unpack_classify",
+                "restoring_sqrt",
+                "normalize",
+                "round",
+                "special_case_selects"
+              ],
+              "formula": "unpack_classify + restoring_sqrt + normalize + round + special_case_selects"
+            }
+          },
+          "precision_bits": 24,
+          "restoring_iterations": 27,
+          "total_width": 32,
+          "working_mantissa_width": 32
+        },
+        "f64": {
+          "component_caps": {
+            "align": 1490,
+            "mantissa_add": 314,
+            "mantissa_multiply": 23878,
+            "normalize": 1549,
+            "restoring_divide": 42631,
+            "restoring_sqrt": 42504,
+            "round": 697,
+            "special_case_selects": 892,
+            "unpack_classify": 556
+          },
+          "component_formulas": {
+            "align": {
+              "formula": "unsigned_compare[16] + subtract[16] + variable_logical_shift[64] + select[64]",
+              "terms": [
+                {
+                  "label": "unsigned_compare[16]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "subtract[16]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "variable_logical_shift[64]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "select[64]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "mantissa_add": {
+              "formula": "add[64]",
+              "terms": [
+                {
+                  "label": "add[64]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "mantissa_multiply": {
+              "formula": "multiply[64]",
+              "terms": [
+                {
+                  "label": "multiply[64]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "normalize": {
+              "formula": "clz[64] + variable_logical_shift[64] + subtract[16]",
+              "terms": [
+                {
+                  "label": "clz[64]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "variable_logical_shift[64]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "subtract[16]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "restoring_divide": {
+              "formula": "56*(unsigned_compare[64] + subtract[64] + select[64]) + equal[64]",
+              "terms": [
+                {
+                  "label": "unsigned_compare[64] + subtract[64] + select[64]",
+                  "multiplier": 56
+                },
+                {
+                  "label": "equal[64]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "restoring_sqrt": {
+              "formula": "56*(unsigned_compare[64] + subtract[64] + select[64])",
+              "terms": [
+                {
+                  "label": "unsigned_compare[64] + subtract[64] + select[64]",
+                  "multiplier": 56
+                }
+              ]
+            },
+            "round": {
+              "formula": "add[64] + select[64] + or[64] + equal[64]",
+              "terms": [
+                {
+                  "label": "add[64]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "select[64]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "or[64]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "equal[64]",
+                  "multiplier": 1
+                }
+              ]
+            },
+            "special_case_selects": {
+              "formula": "4*(select[64]) + 4*(equal[16])",
+              "terms": [
+                {
+                  "label": "select[64]",
+                  "multiplier": 4
+                },
+                {
+                  "label": "equal[16]",
+                  "multiplier": 4
+                }
+              ]
+            },
+            "unpack_classify": {
+              "formula": "2*(equal[16]) + 2*(equal[64]) + select[64] + select[16]",
+              "terms": [
+                {
+                  "label": "equal[16]",
+                  "multiplier": 2
+                },
+                {
+                  "label": "equal[64]",
+                  "multiplier": 2
+                },
+                {
+                  "label": "select[64]",
+                  "multiplier": 1
+                },
+                {
+                  "label": "select[16]",
+                  "multiplier": 1
+                }
+              ]
+            }
+          },
+          "exponent_width": 11,
+          "format": "binary64",
+          "method": "constructive analytic composition of verified integer circuit caps; not a counted floating-point circuit",
+          "operation_caps": {
+            "add_subtract": {
+              "cap": 6054,
+              "components": [
+                "unpack_classify",
+                "unpack_classify",
+                "align",
+                "mantissa_add",
+                "normalize",
+                "round",
+                "special_case_selects"
+              ],
+              "formula": "unpack_classify + unpack_classify + align + mantissa_add + normalize + round + special_case_selects"
+            },
+            "conversion": {
+              "cap": 5184,
+              "components": [
+                "unpack_classify",
+                "align",
+                "normalize",
+                "round",
+                "special_case_selects"
+              ],
+              "formula": "unpack_classify + align + normalize + round + special_case_selects"
+            },
+            "divide": {
+              "cap": 46881,
+              "components": [
+                "unpack_classify",
+                "unpack_classify",
+                "restoring_divide",
+                "normalize",
+                "round",
+                "special_case_selects"
+              ],
+              "formula": "unpack_classify + unpack_classify + restoring_divide + normalize + round + special_case_selects"
+            },
+            "multiply": {
+              "cap": 28128,
+              "components": [
+                "unpack_classify",
+                "unpack_classify",
+                "mantissa_multiply",
+                "normalize",
+                "round",
+                "special_case_selects"
+              ],
+              "formula": "unpack_classify + unpack_classify + mantissa_multiply + normalize + round + special_case_selects"
+            },
+            "sqrt": {
+              "cap": 46198,
+              "components": [
+                "unpack_classify",
+                "restoring_sqrt",
+                "normalize",
+                "round",
+                "special_case_selects"
+              ],
+              "formula": "unpack_classify + restoring_sqrt + normalize + round + special_case_selects"
+            }
+          },
+          "precision_bits": 53,
+          "restoring_iterations": 56,
+          "total_width": 64,
+          "working_mantissa_width": 64
+        }
+      },
+      "method": "constructive upper bounds composed from verified integer caps; not verified floating-point circuits"
+    },
+    "integer_classes": "Use integer_caps_by_width for arithmetic, logic, shifts, rotates, compares, eqz, mul, div, rem, clz, ctz, popcount, extend and wrap.",
+    "integer_widths": [
+      32,
+      64
+    ],
+    "load_store": "Charge the effective-address add; supplied-address data movement itself is wiring.",
+    "maximum_integer_or_control_cap_excluding_bulk_and_float": 50099
+  }
+}

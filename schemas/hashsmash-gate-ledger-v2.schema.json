@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hashsmash-gate-ledger-v2.schema.json",
+  "title": "HashSmash submitter gate ledger v2",
+  "description": "Revision 2 of the submitter gate ledger: caps come from hashsmash-operation-gate-caps-v7, which adds floating_point_caps and hash_caps; old word-RAM primitives use their published gate caps (an independent uniform random word is 0). The declared totals must equal the deterministic engine result.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "target_id",
+    "memory_log2_bytes",
+    "categories",
+    "target_compressions",
+    "direct_gate_components",
+    "totals"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "hashsmash-gate-ledger-v2"
+    },
+    "target_id": {
+      "type": "string",
+      "pattern": "^(sha256|sha3-256|blake3)-r[1-9][0-9]?$"
+    },
+    "memory_log2_bytes": {
+      "type": "string",
+      "pattern": "^[0-9]+(?:\\.[0-9]+)?$"
+    },
+    "categories": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "count",
+          "count_basis",
+          "cap",
+          "citations"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "count": {
+            "$ref": "#/$defs/expression"
+          },
+          "count_basis": {
+            "enum": [
+              "exact",
+              "worst_case",
+              "program_enforced_limit",
+              "lower_bound"
+            ]
+          },
+          "cap": {
+            "$ref": "#/$defs/cap"
+          },
+          "citations": {
+            "$ref": "#/$defs/citations"
+          }
+        }
+      }
+    },
+    "target_compressions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "citations"
+      ],
+      "properties": {
+        "count": {
+          "$ref": "#/$defs/expression"
+        },
+        "citations": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/citation"
+          }
+        }
+      }
+    },
+    "direct_gate_components": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "gate_count",
+          "citations"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "gate_count": {
+            "$ref": "#/$defs/expression"
+          },
+          "citations": {
+            "$ref": "#/$defs/citations"
+          }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "absolute_gate_work_bound",
+        "time_log2"
+      ],
+      "properties": {
+        "absolute_gate_work_bound": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "time_log2": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]{12}$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._^+-]{0,127}$"
+    },
+    "expression": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "literal"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,1199})$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "args"
+          ],
+          "properties": {
+            "op": {
+              "enum": [
+                "add",
+                "multiply"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/expression"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "args"
+          ],
+          "properties": {
+            "op": {
+              "const": "subtract"
+            },
+            "args": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/$defs/expression"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "exponent"
+          ],
+          "properties": {
+            "op": {
+              "const": "ceil_power_of_two"
+            },
+            "exponent": {
+              "type": "string",
+              "pattern": "^[0-9]{1,4}(?:\\.[0-9]{1,40})?$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "numerator",
+            "denominator"
+          ],
+          "properties": {
+            "op": {
+              "const": "ceil_div"
+            },
+            "numerator": {
+              "$ref": "#/$defs/expression"
+            },
+            "denominator": {
+              "$ref": "#/$defs/expression"
+            }
+          }
+        }
+      ]
+    },
+    "cap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "name",
+        "width",
+        "value"
+      ],
+      "properties": {
+        "table": {
+          "enum": [
+            "integer_caps_by_width",
+            "pointer_dereference_caps_by_width",
+            "full_product_caps",
+            "old_word_ram_primitive_caps",
+            "neutral_caps",
+            "floating_point_caps",
+            "hash_caps"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "width": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line",
+        "text_sha256"
+      ],
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "citations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/citation"
+      }
+    }
+  }
+}

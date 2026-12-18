@@ -1,0 +1,11 @@
+{
+  "id": "hashsmash-gate-ledger-scoring-v3",
+  "version": 3,
+  "families": ["sha256", "sha3-256", "blake3"],
+  "cost_model": "cost-models/collision-gates-v3.json",
+  "ledger_schema": "schemas/hashsmash-gate-ledger-v3.schema.json",
+  "score_policy": "scoring-policies/hashsmash-gate-tm-v3.json",
+  "base_operation_caps": "scoring-policies/hashsmash-operation-gate-caps-v7.json",
+  "addressed_memory_caps": "scripts/addressed_memory_costs.py",
+  "inheritance": "Use the v2 reference workloads, non-memory caps, claim schema and exact arithmetic. Use the v3 model for all memory work. Require a v3 ledger and an accepted accounting dossier binding the v3 evaluation."
+}
