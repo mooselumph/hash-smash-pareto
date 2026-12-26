@@ -1,20 +1,30 @@
 {
   "schema_version": 3,
-  "submission_state": "draft",
-  "target_profile": "poseidon-orchard-r0-prefix-v1",
+  "submission_state": "ready",
+  "target_profile": "poseidon-orchard-r2-prefix-v1",
   "attack_class": "ordinary-collision",
-  "rounds": 0,
+  "rounds": 2,
   "claim": {
-    "time_log2": 128.0,
+    "time_log2": 38.0,
     "time_unit": "target-compressions",
-    "memory_log2_bytes": 0,
+    "memory_log2_bytes": 32.0,
     "preprocessing_log2": 0,
-    "success_probability": 0.39,
+    "success_probability": 0.95,
     "nonuniform_advice_log2_bytes": 0
   },
   "restrictions": [],
-  "baseline_improved": "poseidon-orchard-r0-nominal-v2",
+  "baseline_improved": "poseidon-orchard-r2-nominal-v2",
   "certificate_manifest": "certificates/manifest.json",
   "lane": "exploratory",
-  "heuristics": []
+  "heuristics": [
+    {
+      "id": "root-count-poisson",
+      "statement": "Analytic modeling assumption (no experiment used or needed): the dense, structureless reduced-Poseidon output polynomial phi(X)=H(nk_B,X) of degree D=5^(8+r) behaves for value/preimage purposes like a generic polynomial of degree D, so by the classical value-set law its value set has density 1-1/e and, for a fixed in-image target t, Pr[g=phi-t has an F_p-root] = 1-1/e ~ 0.632. Used only to justify the B=3 retry budget.",
+      "role": "score-critical",
+      "scope": "One reduced Orchard P128Pow5T3 ConstantLength<2> output coordinate as a univariate polynomial in one input coordinate, 8 full rounds plus r=2 partial rounds, over the Pallas base field; the needed consequence is a positive constant lower bound on the per-attempt root-existence probability.",
+      "extrapolation": "Closed-form analytic law applied to this phi: the Birch-Swinnerton-Dyer / Uchiyama value-set law (a generic degree-D polynomial, 2<=D<p, has value-set density 1-1/e) is invoked because phi has no exceptional structure (dense non-monomial from x^5 layers alternating with affine MDS/constant layers; gcd(D,p-1)=1). This is the standard genericity assumption used throughout the cryptanalysis of arithmetization-oriented hashes; it is an analytic assumption, not an empirical extrapolation from measurements.",
+      "evidence_ids": ["proof:7"],
+      "limitations": "Governs only the retry budget B=3 (about 1.6 bits of the time budget) and the success-probability field; the dominant X^p mod g time (Step 5) and the memory bound (Step 6) are deterministic given the rigorously proven degree (Step 3). An assumption-free fallback in Step 7 (per-attempt probability >= 1/D whenever phi is not a permutation polynomial, budget D attempts, timeLog2 ~ 60.6) also achieves success >= 0.39 and still beats the nominal reference 127, so the result is robust to this assumption."
+    }
+  ]
 }
