@@ -1,20 +1,34 @@
 {
   "schema_version": 3,
-  "submission_state": "draft",
-  "target_profile": "poseidon-orchard-r0-prefix-v1",
+  "submission_state": "ready",
+  "target_profile": "poseidon-orchard-r1-prefix-v1",
   "attack_class": "ordinary-collision",
-  "rounds": 0,
+  "rounds": 1,
   "claim": {
     "time_log2": 128.0,
     "time_unit": "target-compressions",
-    "memory_log2_bytes": 0,
+    "memory_log2_bytes": 30.0,
     "preprocessing_log2": 0,
     "success_probability": 0.39,
     "nonuniform_advice_log2_bytes": 0
   },
   "restrictions": [],
-  "baseline_improved": "poseidon-orchard-r0-nominal-v2",
+  "baseline_improved": "poseidon-orchard-r1-nominal-v2",
   "certificate_manifest": "certificates/manifest.json",
   "lane": "exploratory",
-  "heuristics": []
+  "heuristics": [
+    {
+      "id": "collision-success-valueset",
+      "statement": "For the submitted nk, phi(X)=H(nk,X) is not a permutation polynomial of F_p (certificate-proven, Step 2). By the value-set bound (Wan), a non-permutation polynomial of degree D=5^9 over F_p has at least (p-1)/D inputs whose image has >=2 preimages, so a uniform c makes g=phi-phi(c) have a second root with probability >=1/D per attempt, and >=1-e^{-1/2}~0.39 over ceil(0.5 D) independent attempts. This supports success_probability=0.39.",
+      "role": "score-critical",
+      "scope": "The reduced Orchard P128Pow5T3 ConstantLength<2> output polynomial in input coordinate 1 at r=1 over the Pallas base field, for the certificate's nk; used only to lower-bound the per-attempt and overall success probability of the Step 4 root-finding search.",
+      "extrapolation": "Non-injectivity of phi is exhibited (certificate), not extrapolated; no cross-nk or genericity assumption is used. The value-set inequality is a standard theorem reproduced in proof.md Step 5. Residual uncertainty is only whether the per-attempt lower bound 1/D is attained under the assumed independence across the ceil(0.5 D) attempts.",
+      "evidence_ids": [
+        "proof:2",
+        "proof:3",
+        "proof:5"
+      ],
+      "limitations": "Bears only on success_probability, not on collision correctness (certificate-verified) nor on the cost bound (Step 6, charged conservatively). The declared 0.39 is conservative versus the ~0.63 the bound yields at N=D."
+    }
+  ]
 }
