@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "experiments": [
+    {
+      "id": "r1-collision-witness",
+      "kind": "python-message-pairs-v1",
+      "scope": "Reduced Orchard P128Pow5T3 ConstantLength<2> at r=1 (full rounds 0..3, one partial round, full rounds 60..63) over the Pallas base field; two distinct canonical 64-byte inputs nk||rho_a and nk||rho_b.",
+      "hypothesis": "The two returned distinct messages have equal complete 256-bit Orchard digests on the real target (a full collision), confirming the offline degree-5^9 root-finding construction.",
+      "program": "experiments/collide.py",
+      "event": {"kind": "full-collision"}
+    }
+  ]
+}

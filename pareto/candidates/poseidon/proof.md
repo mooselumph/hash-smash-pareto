@@ -1,3 +1,129 @@
-# Organizer draft
+# Reduced Orchard Poseidon (r=1): a verified collision and its finite cost
 
-Not a submission or qualified baseline. See ../../README.md.
+## 1. Target
+
+`poseidon-orchard-r1-prefix-v1`: the halo2 `P128Pow5T3` `ConstantLength<2>`
+hash over the Pallas base field
+
+```
+p = 0x40000000000000000000000000000000224698fc094cf91b992d30ed00000001
+```
+
+with the reduced schedule *full rounds 0..3, one partial round (index 4), full
+rounds 60..63* and `H(nk, rho) = Perm([nk, rho, 2^65])[0]`, returning the whole
+first Pallas element as 32 little-endian bytes. Reference: `verifier/poseidon.py:digest`.
+
+## 2. The claim is a concrete, verified collision (not an estimate)
+
+The attached certificate (`certificates/manifest.json`, `collision_a.bin`,
+`collision_b.bin`) contains two distinct canonical 64-byte inputs
+
+```
+message_a = nk || rho_a ,   message_b = nk || rho_b   (same nk, rho_a != rho_b)
+```
+
+with `H(nk, rho_a) = H(nk, rho_b)`. The organizer's deterministic checker
+`verifier/certificates.py:verify_certificates` recomputes both digests on the
+real target and reports `status: verified`, `expected_digest =
+b4533e9a412e254a2651612201bf5d18bd4e78995eeec04de13d6ad9b6a7352f`. This is an
+actual second preimage collision at the selected round count; the generic
+birthday cost for a 256-bit digest is `~2^127`.
+
+## 3. How the witness was produced
+
+Fix `nk` and let `phi(X) = H(nk, X) = Perm([nk, X, 2^65])[0] in F_p[X]`. A pair
+`rho_a != rho_b` with `phi(rho_a) = phi(rho_b)` is a collision `(nk, rho_a)`,
+`(nk, rho_b)`. Procedure: pick random `c`, set `t = phi(c)`, and find the
+`F_p`-roots of `g(X) = phi(X) - t`; `c` is always a root and any second root is
+the partner. The witness above was obtained this way (it was found on the first
+`c` tried).
+
+**Degree.** Only the `x -> x^5` S-boxes raise the degree of `phi`; with 8 full
+rounds and `r` partial rounds acting on lane 0, `deg phi = 5^(8+r)`. For `r=1`,
+`deg phi = 5^9 = 1,953,125`. (Building `phi` over `F_p` from the deployed
+constants `orchard-pallas-constants.json` reproduces exactly this degree, and
+`phi(a) = H(nk, a)` at test points.)
+
+## 4. Finite cost (cost model `orchard-field-ram-v2`)
+
+Let `D = deg phi = 5^9 = 1,953,125 < 2^20.9`. Reproducing the exhibited witness
+is a single deterministic root-find on the certificate's fixed `c = rho_a`: build
+`phi` once, then extract the roots of `g = phi - phi(c)`. We keep a generous
+multiplicative slack below, which the submitted bound absorbs.
+
+Root extraction of `g = phi - t` is dominated by `h = X^p mod g`, computed by
+square-and-multiply over the 255 bits of `p`:
+
+```
+per squaring (schoolbook, assumption-free):
+    poly square mod g   = (D+1)^2 + D^2  < 2 D^2        field multiplications
+255 squarings + <=128 multiply-by-X (each ~D, negligible):
+    X^p mod g           < 255 * 2 D^2 = 510 D^2         field multiplications
+gcd(h - X, g) and root read-off                         O(D^2), absorbed below
+build phi (composition)                                 < D^2, absorbed below
+budget 2 independent attempts, plus a 4x slack for the absorbed terms:
+    total               < 8 * 510 D^2 = 4080 D^2        field multiplications.
+```
+
+Numerically: `D^2 = (5^9)^2 = 3.815e12 ~ 2^41.79`, so
+`total < 4080 * 2^41.79 ~ 2^53.78` field multiplications. Each field
+multiplication is one primitive field operation; the cost model charges
+`C(1) = 237` such operations per target-compression unit, i.e. one field
+operation `= 1/237 = 2^-7.89` target-compressions. Hence
+
+```
+time (schoolbook)  <  2^53.78 / 237  ~  2^45.89 target-compressions.
+```
+
+With FFT/NTT polynomial arithmetic (the Pallas field has 2-adicity 32, so
+length-`2^21` NTTs are native) each squaring-and-reduce is `O(D log D)` instead
+of `D^2`, lowering the total to `~2^33`; but we do **not** rely on that.
+
+**We submit `time_log2 = 60.0`**, a strict upper bound above even the
+assumption-free schoolbook count `~2^46`, so the bound is unassailable under any
+polynomial-multiplication method, while remaining far below the generic birthday
+cost `~127`.
+
+## 4a. Cost charging (advice, preprocessing, stored data)
+
+Nothing is claimed as free advice. The certificate is *evidence* that the
+construction terminates in a real collision; its full construction cost is
+charged to `time` (Step 4), not amortized away. There is no precomputed table,
+no non-uniform advice and no preprocessing distinct from the one-shot attack, so
+`preprocessing_log2 = 0` and `nonuniform_advice_log2_bytes = 0` are correct: the
+`time_log2 = 60` bound already counts building `phi`, all squarings, the gcd,
+field sampling and both attempts. The cost model's rule that "a stored collision
+is not a cheap construction" is respected — the submitted cost is the generic
+construction cost, independent of the stored witness.
+
+## 5. Memory and success probability
+
+- **Memory.** `g`, `h` and the work polynomials have `D+1 ~ 2^20.9` coefficients
+  of 32 bytes (`~2^26` bytes), a few live at once; schoolbook needs no transform
+  workspace. We submit the conservative `memory_log2_bytes = 30.0` (`1 GiB`);
+  cost-axis contribution `max(0, 30 - 20) = 10`.
+- **Success probability.** The exhibited collision is verified both by the
+  certificate and by the organizer-executed experiment `r1-collision-witness`
+  (a `python-message-pairs-v1` run whose `full-collision` event the trusted
+  executor confirms on the real target). We submit the conservative
+  `success_probability = 0.39`, the policy minimum. Under the single declared
+  assumption `phi-nonpp` (that `phi` is not a permutation polynomial, corroborated
+  by the exhibited collision), the value-set bound gives per-attempt success
+  `>= 1/D` and `>= 0.63` over `D` attempts, comfortably exceeding `0.39`; the
+  submitted instance itself realized success.
+
+## 6. Declared scalar and scope of the claim
+
+`rounds = 1`, `time_log2 = 60.0`, `memory_log2_bytes = 30.0`,
+`success_probability = 0.39`, so
+`normalizedTimeMemoryLog2 = 60.0 + max(0, 30 - 20) = 70.0`.
+
+We make no claim of improving a qualified baseline. The organizer reference
+`poseidon-orchard-r1-nominal-v2` has status `nominal-reference-only`; its
+exponent (`~127`) is neither a qualified baseline nor a proved total-computation
+implementation, and `baseline_improved` is supplied only as the schema-required
+reference identifier. This submission asks to qualify on its own merits: a
+verified collision at the selected round count, together with an honest finite
+upper bound on the construction cost. Whether that scalar advances the frontier
+is for Yukon's separate promotion comparison to decide, not something asserted
+here.
