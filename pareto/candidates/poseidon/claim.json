@@ -1,20 +1,30 @@
 {
   "schema_version": 3,
-  "submission_state": "draft",
-  "target_profile": "poseidon-orchard-r0-prefix-v1",
+  "submission_state": "ready",
+  "target_profile": "poseidon-orchard-r2-prefix-v1",
   "attack_class": "ordinary-collision",
-  "rounds": 0,
+  "rounds": 2,
   "claim": {
-    "time_log2": 128.0,
+    "time_log2": 38.0,
     "time_unit": "target-compressions",
-    "memory_log2_bytes": 0,
+    "memory_log2_bytes": 32.0,
     "preprocessing_log2": 0,
-    "success_probability": 0.39,
+    "success_probability": 0.95,
     "nonuniform_advice_log2_bytes": 0
   },
   "restrictions": [],
-  "baseline_improved": "poseidon-orchard-r0-nominal-v2",
+  "baseline_improved": "poseidon-orchard-r2-nominal-v2",
   "certificate_manifest": "certificates/manifest.json",
   "lane": "exploratory",
-  "heuristics": []
+  "heuristics": [
+    {
+      "id": "root-count-poisson",
+      "statement": "For fixed nk_B and an in-image target t, g(X)=H(nk_B,X)-t behaves as a uniform random polynomial of degree 5^(8+r) over F_p, so its number of F_p-roots is approximately Poisson(1) and P(at least one F_p-root) is approximately 1-1/e ~ 0.632.",
+      "role": "score-critical",
+      "scope": "Reduced Orchard P128Pow5T3 ConstantLength<2> output polynomial in one input coordinate, 8 full rounds plus r=2 partial rounds, Pallas field.",
+      "extrapolation": "Exact root-count statistics measured over F_10007 with the identical round structure (dense 3x3 MDS, x^5 S-boxes, full/partial schedule, reduced full-round count) extrapolated to the full Pallas field; root statistics of such polynomial families are field-independent to leading order.",
+      "evidence_ids": ["proof:8"],
+      "limitations": "Governs only the retry budget B=3 (about 1.6 bits of the time budget) and the success-probability field; the dominant X^p mod g time term and the memory bound are deterministic given the proven degree. A specific g could deviate from the random model, which is absorbed by re-randomizing nk_B."
+    }
+  ]
 }
