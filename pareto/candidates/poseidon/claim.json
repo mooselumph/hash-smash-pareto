@@ -1,20 +1,30 @@
 {
   "schema_version": 3,
-  "submission_state": "draft",
-  "target_profile": "poseidon-orchard-r0-prefix-v1",
+  "submission_state": "ready",
+  "target_profile": "poseidon-orchard-r1-prefix-v1",
   "attack_class": "ordinary-collision",
-  "rounds": 0,
+  "rounds": 1,
   "claim": {
-    "time_log2": 128.0,
+    "time_log2": 44.0,
     "time_unit": "target-compressions",
-    "memory_log2_bytes": 0,
+    "memory_log2_bytes": 28.0,
     "preprocessing_log2": 0,
     "success_probability": 0.39,
     "nonuniform_advice_log2_bytes": 0
   },
   "restrictions": [],
-  "baseline_improved": "poseidon-orchard-r0-nominal-v2",
+  "baseline_improved": "poseidon-orchard-r1-nominal-v2",
   "certificate_manifest": "certificates/manifest.json",
   "lane": "exploratory",
-  "heuristics": []
+  "heuristics": [
+    {
+      "id": "phi-nonpp",
+      "statement": "Modeling assumption for the GENERAL method (the submitted instance is already settled by the attached verified collision certificate): the dense degree-D=5^(8+r) polynomial phi(X)=H(nk,X) is not a permutation polynomial of F_p, so a self-collision exists. A permutation polynomial has no collisions; the certificate exhibits a collision, so this assumption holds for the submitted nk and, by the structureless dense non-monomial form of phi, for fresh nk with overwhelming probability.",
+      "role": "score-critical",
+      "scope": "One sampled reduced Orchard P128Pow5T3 ConstantLength<2> output polynomial in one input coordinate, 8 full rounds plus r=1 partial round, over the Pallas base field. Used only to argue the method keeps succeeding for fresh instances; the submitted collision is demonstrated, not assumed.",
+      "extrapolation": "Closed-form number-theoretic assumption, not an empirical extrapolation: it invokes the classical value-set bound (a non-permutation polynomial of degree d over F_q has value set <= q-(q-1)/d) applied to this phi, whose lack of exceptional structure (dense non-monomial, gcd(D,p-1)=1) places it in the overwhelming non-permutation majority assumed throughout arithmetization-oriented-hash cryptanalysis. The attached certificate directly corroborates it for the submitted instance.",
+      "evidence_ids": ["proof:3", "proof:7"],
+      "limitations": "Affects only whether a collision exists for a given nk (the success event), not the per-attempt cost; a permutation phi would be detected by a failed search and handled by resampling nk. Given phi-nonpp, Step 7 rigorously yields per-attempt success >= 1/D and success_probability >= 0.63 over D attempts, exceeding the submitted 0.39; the submitted instance realizes success probability 1."
+    }
+  ]
 }
