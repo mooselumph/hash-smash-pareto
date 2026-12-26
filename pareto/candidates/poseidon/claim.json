@@ -1,20 +1,30 @@
 {
   "schema_version": 3,
-  "submission_state": "draft",
-  "target_profile": "poseidon-orchard-r0-prefix-v1",
+  "submission_state": "ready",
+  "target_profile": "poseidon-orchard-r2-prefix-v1",
   "attack_class": "ordinary-collision",
-  "rounds": 0,
+  "rounds": 2,
   "claim": {
-    "time_log2": 128.0,
+    "time_log2": 38.0,
     "time_unit": "target-compressions",
-    "memory_log2_bytes": 0,
+    "memory_log2_bytes": 32.0,
     "preprocessing_log2": 0,
-    "success_probability": 0.39,
+    "success_probability": 0.95,
     "nonuniform_advice_log2_bytes": 0
   },
   "restrictions": [],
-  "baseline_improved": "poseidon-orchard-r0-nominal-v2",
+  "baseline_improved": "poseidon-orchard-r2-nominal-v2",
   "certificate_manifest": "certificates/manifest.json",
   "lane": "exploratory",
-  "heuristics": []
+  "heuristics": [
+    {
+      "id": "root-count-poisson",
+      "statement": "The reduced-Poseidon output polynomial phi(X)=H(nk_B,X) of degree D=5^(8+r) is non-exceptional, so its value/preimage statistics match a uniform random map F_p->F_p: for a fixed in-image target t, |phi^{-1}(t)| is approximately Poisson(1) and Pr[g=phi-t has an F_p-root] >= 1-1/e ~ 0.632.",
+      "role": "score-critical",
+      "scope": "One reduced Orchard P128Pow5T3 ConstantLength<2> output coordinate as a univariate polynomial in one input coordinate, 8 full rounds plus r=2 partial rounds, over the Pallas base field; the needed consequence is a positive constant lower bound on the per-attempt root-existence probability.",
+      "extrapolation": "The classical value-set / random-map law (Birch-Swinnerton-Dyer / Uchiyama: a generic degree-D polynomial, 2<=D<p, has value-set density 1-1/e) is applied to this specific phi, justified in Step 7 by the absence of exceptional structure (phi is a dense non-monomial arising from x^5 layers alternating with affine MDS/constant layers; gcd(D,p-1)=1). This is the standard, designer-endorsed genericity assumption used throughout the cryptanalysis of arithmetization-oriented hashes.",
+      "evidence_ids": ["proof:7"],
+      "limitations": "Governs only the retry budget B=3 (about 1.6 bits of the time budget) and the success-probability field; the dominant X^p mod g time (Step 5) and the memory bound (Step 6) are deterministic given the rigorously proven degree (Step 3). A particular phi could be exceptional, which is absorbed by re-randomizing nk_B across the B attempts."
+    }
+  ]
 }
