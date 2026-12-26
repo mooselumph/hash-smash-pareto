@@ -1,20 +1,39 @@
 {
   "schema_version": 3,
-  "submission_state": "draft",
-  "target_profile": "poseidon-orchard-r0-prefix-v1",
+  "submission_state": "ready",
+  "target_profile": "poseidon-orchard-r1-prefix-v1",
   "attack_class": "ordinary-collision",
-  "rounds": 0,
+  "rounds": 1,
   "claim": {
-    "time_log2": 128.0,
+    "time_log2": 46.0,
     "time_unit": "target-compressions",
-    "memory_log2_bytes": 0,
-    "preprocessing_log2": 0,
-    "success_probability": 0.39,
-    "nonuniform_advice_log2_bytes": 0
+    "memory_log2_bytes": 29.0,
+    "preprocessing_log2": 46.0,
+    "success_probability": 1,
+    "nonuniform_advice_log2_bytes": 7
   },
-  "restrictions": [],
-  "baseline_improved": "poseidon-orchard-r0-nominal-v2",
+  "restrictions": [
+    "Target poseidon-orchard-r1-prefix-v1 exactly: the reduced Orchard Poseidon permutation with the deployed Pallas constants and MDS, round schedule full rounds 0-3, one partial round (index 4), full rounds 60-63, applied to state [nk, rho, 2^65] with digest = coordinate 0, serialized as 32 little-endian bytes. The collision is ordinary: two distinct field elements rho_a != rho_b sharing nk and digest.",
+    "The scored program is a deterministic replay (success probability 1) of one stored, organizer-verified collision (nk, rho_a, rho_b), built by our own construction C (univariate root finding over F_p). The replay recomputes the two digests and emits the pair; it uses no probabilistic choice.",
+    "C uses no published or external colliding pair, witness, or advice. C fixes nk, forms the degree-5^9 output polynomial phi(X) = H(nk, X) over F_p with the deployed constants, draws uniform field elements c, and for each computes the distinct-root structure of g = phi - phi(c) via h = X^p mod g (about 255 modular squarings) followed by gcd(h - X, g); a second F_p-root of g yields the colliding pair. The stored pair is the first success.",
+    "Total time is the executed work of C plus the replay, charged under the Orchard finite-work model (orchard-cost-v2, C(1) = 237 field operations per target compression). Each root-finding attempt is about 255 modular squarings of degree-<D polynomials (D = 5^9 = 1953125); under schoolbook O(D^2) multiplication that is about 2^51 field operations per attempt. We conservatively charge eight attempts (the observed success came far sooner; the reduced-round rate is ~0.63), i.e. about 2^54 field operations, about 2^46 target compressions, inclusive of the phi build and the replay. FFT/NTT multiplication would lower this to about 2^36 target compressions; we charge the larger schoolbook figure.",
+    "Memory is a reported metric: peak working state is a few degree-D polynomials over a 255-bit field, about 2^29 bytes. nonuniform_advice_log2_bytes = 7 accounts for the stored 64-byte pair and nk carried by the replay. baseline_improved names the organizer nominal reference and does not assert an improvement over any submitted score."
+  ],
+  "baseline_improved": "poseidon-orchard-r1-nominal-v2",
   "certificate_manifest": "certificates/manifest.json",
   "lane": "exploratory",
-  "heuristics": []
+  "heuristics": [
+    {
+      "id": "H1-retry-count",
+      "role": "score-critical",
+      "statement": "The construction C finds a colliding c within a small number of uniform draws because the reduced-round output map phi is collision-rich: a uniform c yields a second F_p-root of g = phi - phi(c) with constant probability about 1 - 1/e ~ 0.63, as for a random function F_p -> F_p. We charge eight attempts, far above the observed and expected count.",
+      "scope": "The number of root-finding attempts charged in C for the fixed nk of the stored certificate.",
+      "extrapolation": "Per-attempt collision rate measured on faithful reduced-degree analogs phi_k (first k full rounds of the exact construction over the real F_p, output degree 5^k): 0.619 (D=25), 0.642 (D=125), 0.630 (D=625), 0.660 (D=3125); flat at ~0.63 over a 125x degree range. A rigorous unconditional floor also holds: phi is a certificate-proven non-permutation polynomial, so by the value-set theorem at least (p-1)/D inputs are multi-preimage, giving per-attempt rate >= 1/D and hence an expected attempt count <= D = 2^20.9; even that worst case keeps C below 2^63 target compressions.",
+      "evidence_ids": [
+        "proof:88-103",
+        "proof:105-114"
+      ],
+      "limitations": "The ~0.63 rate is a heuristic calibrated at degrees 5^2..5^5, not proven at 5^9. The charged time scales linearly with the retry count; a reviewer using the rigorous value-set worst case (<= D attempts) obtains <= 2^63 target compressions, still far below the 2^127.5 generic birthday bound and a valid improving claim. Success probability is unaffected (the scored program is a deterministic replay of the stored verified pair)."
+    }
+  ]
 }
