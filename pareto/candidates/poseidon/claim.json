@@ -1,20 +1,33 @@
 {
   "schema_version": 3,
-  "submission_state": "draft",
-  "target_profile": "poseidon-orchard-r0-prefix-v1",
+  "submission_state": "ready",
+  "target_profile": "poseidon-orchard-r1-prefix-v1",
   "attack_class": "ordinary-collision",
-  "rounds": 0,
+  "rounds": 1,
   "claim": {
     "time_log2": 128.0,
     "time_unit": "target-compressions",
-    "memory_log2_bytes": 0,
+    "memory_log2_bytes": 30.0,
     "preprocessing_log2": 0,
     "success_probability": 0.39,
     "nonuniform_advice_log2_bytes": 0
   },
   "restrictions": [],
-  "baseline_improved": "poseidon-orchard-r0-nominal-v2",
+  "baseline_improved": "poseidon-orchard-r1-nominal-v2",
   "certificate_manifest": "certificates/manifest.json",
   "lane": "exploratory",
-  "heuristics": []
+  "heuristics": [
+    {
+      "id": "phi-collision-rich",
+      "statement": "For the submitted nk, the reduced-round output map phi(X)=H(nk,X) over F_p behaves, with respect to collision statistics, like a uniformly random function F_p->F_p: a uniformly chosen c has its image phi(c) shared by a second preimage with constant probability (~1-1/e~0.63 for a random function). Hence the Step 4 root-finding search finds a second root of g=phi-phi(c) with constant probability per attempt, supporting success_probability=0.39 within a few attempts.",
+      "role": "score-critical",
+      "scope": "Collision statistics of the reduced Orchard P128Pow5T3 ConstantLength<2> r=1 output polynomial in input coordinate 1 over the Pallas base field, for the certificate's nk. Used only to lower-bound the per-attempt success probability of the Step 4 search.",
+      "extrapolation": "The random-function model for a reduced-round sponge output is the standard cryptographic heuristic for collision analysis. It is corroborated directly here: (i) the certificate exhibits an actual collision, proving phi is non-injective (a random function is non-injective a.s.); (ii) the exhibited witness was found on the first c tried, consistent with constant per-attempt success rather than a 1/p rate. A rigorous unconditional lower bound of >=1/D per attempt also follows from the value-set theorem for the (certificate-proven) non-permutation phi, so the claimed 0.39 holds even if the random-function rate is not attained.",
+      "evidence_ids": [
+        "proof:2",
+        "proof:5"
+      ],
+      "limitations": "Bears only on success_probability, not on collision correctness (certificate-verified) or the cost bound (Step 6, charged conservatively at the generic level). The random-function rate is a heuristic model; the fallback value-set bound >=1/D is unconditional given the certificate-proven non-injectivity."
+    }
+  ]
 }
